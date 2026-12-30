@@ -51,7 +51,9 @@ describe("SQL levels registry (N08–N28)", () => {
         }
       }
 
-      expect(def.referenceSolutionSql.trim().length).toBeGreaterThan(0);
+      expect("referenceSolutionSql" in def, `${meta.id} must not expose referenceSolutionSql`).toBe(
+        false,
+      );
 
       const ids = new Set<string>();
       let bonusCount = 0;

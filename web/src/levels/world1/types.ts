@@ -37,15 +37,13 @@ export interface World1PracticeTask {
   readonly prompt: LocalizedText;
   readonly detail?: LocalizedText;
   readonly options: readonly InteractiveChoiceOption[];
-  readonly correctOptionId: string;
+  readonly answerHash: string;
   readonly hint: LocalizedText;
-  readonly explanation: LocalizedText;
 }
 
 export interface World1AnomalyCell {
   readonly cellId: string;
   readonly text: LocalizedText;
-  readonly isAnomaly: boolean;
 }
 
 export interface World1CellClickChallenge {
@@ -55,8 +53,8 @@ export interface World1CellClickChallenge {
     readonly rowId: string;
     readonly cells: readonly World1AnomalyCell[];
   }>;
+  readonly expectedSelectionHash: string;
   readonly hint: LocalizedText;
-  readonly explanation: LocalizedText;
 }
 
 export interface World1LevelDefinition {

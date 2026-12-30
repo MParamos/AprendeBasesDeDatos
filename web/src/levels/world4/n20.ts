@@ -132,5 +132,4 @@ export const levelN20: SqlLevelDefinition = {
       fr: "Pour le Bonus ajoutez `WHERE oficial = 1` à une requête avec au moins 3 fonctions d'agrégation.",
     },
   ],
-  referenceSolutionSql: `SELECT COUNT(*) AS total_partidas, SUM(puntos) AS total_puntos, ROUND(AVG(puntos), 2) AS media_puntos, MIN(puntos) AS minimo, MAX(puntos) AS maximo FROM partidas WHERE oficial = 1;`,
 };

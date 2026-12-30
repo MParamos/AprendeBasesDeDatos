@@ -270,17 +270,4 @@ export const levelN19: SqlLevelDefinition = {
       fr: "Pour le Bonus ajoutez `SAVEPOINT sp_test; UPDATE cuentas SET saldo = 0; ROLLBACK TO sp_test;` avant le `COMMIT;` final.",
     },
   ],
-  referenceSolutionSql: `SELECT * FROM cuentas;
-INSERT INTO cuentas (id, titular, tipo, saldo) VALUES (5, 'Esther Colero', 'Ahorro', 500);
-BEGIN;
-UPDATE cuentas SET saldo = 0;
-ROLLBACK;
-BEGIN;
-UPDATE cuentas SET saldo = saldo - 100 WHERE id = 1;
-UPDATE cuentas SET saldo = saldo + 100 WHERE id = 5;
-INSERT INTO movimientos (cuenta_id, concepto, importe) VALUES (5, 'Transferencia inicial', 100);
-SAVEPOINT chequeo;
-UPDATE cuentas SET saldo = 0 WHERE id = 2;
-ROLLBACK TO chequeo;
-COMMIT;`,
 };

@@ -8,14 +8,20 @@
  */
 
 import {
+  ALL_WORLD_IDS,
   LEVELS,
   WORLDS,
   getLevelById,
-  getNextLevelId,
+  getLevelsForWorld,
+  getMaxStarsForWorlds,
+  getNextLevelIdInSelection,
+  getSelectedLevels,
+  normalizeSelectedWorlds,
   type LevelId,
   type SupportedLang,
   type WorldId,
 } from "../../../shared/curriculumManifest";
+import { verifySessionPin } from "../domain/sessionPin";
 import { buildSaveZip, type BuiltSaveZip } from "../domain/zipArchiveCodec";
 import type {
   AttemptMode,
@@ -24,12 +30,14 @@ import type {
   LevelAttemptRecord,
   LevelProgressState,
   ParsedSaveZip,
+  SessionPinAuth,
   SessionProgressSnapshot,
   SessionTelemetry,
   StudentProfile,
   WorldChainRef,
 } from "../domain/types";
 import { SnapshotManager } from "../engine/snapshotManager";
+import { base64ToUint8Array, type LocalRecoveryPayload } from "./localRecoveryVault";
 
 export type SessionListener = (snapshot: SessionProgressSnapshot) => void;
 
@@ -43,12 +51,14 @@ function createEmptyTelemetry(): SessionTelemetry {
   };
 }
 
-function createInitialLevelsState(): Record<LevelId, LevelProgressState> {
+function createInitialLevelsState(
+  firstUnlockedLevelId: LevelId = "N01",
+): Record<LevelId, LevelProgressState> {
   const map = {} as Record<LevelId, LevelProgressState>;
   for (const level of LEVELS) {
     map[level.id] = {
       levelId: level.id,
-      unlocked: level.order === 1,
+      unlocked: level.id === firstUnlockedLevelId,
       bestStars: 0,
       attempts: [],
     };
@@ -66,12 +76,14 @@ export class GameSessionController {
   constructor(initialLang: SupportedLang) {
     this.snapshot = {
       student: null,
+      pinAuth: null,
       lang: initialLang,
       sessionStartedAtIso: null,
       resumedSessions: [],
       currentWorldId: "M1",
       currentLevelId: "N01",
       selectedMapWorldId: "M1",
+      selectedWorlds: [...ALL_WORLD_IDS],
       activeAttemptMode: "initial",
       levels: createInitialLevelsState(),
       telemetry: createEmptyTelemetry(),
@@ -94,6 +106,19 @@ export class GameSessionController {
 
   setDraftSql(levelId: LevelId, draft: string): void {
     this.draftSqlByLevel.set(levelId, draft);
+  }
+
+  exportAllDraftSql(): Record<string, string> {
+    const out: Record<string, string> = {};
+    for (const [levelId, draft] of this.draftSqlByLevel.entries()) {
+      out[levelId] = draft;
+    }
+    return out;
+  }
+
+  verifyPin(rawPin: string): boolean {
+    if (!this.snapshot.student || !this.snapshot.pinAuth) return false;
+    return verifySessionPin(this.snapshot.student, rawPin, this.snapshot.pinAuth);
   }
 
   /**
@@ -128,7 +153,14 @@ export class GameSessionController {
   }
 
   getTotalEarnedStars(): number {
-    return LEVELS.reduce((sum, entry) => sum + this.snapshot.levels[entry.id].bestStars, 0);
+    return getSelectedLevels(this.snapshot.selectedWorlds).reduce(
+      (sum, entry) => sum + this.snapshot.levels[entry.id].bestStars,
+      0,
+    );
+  }
+
+  getMaxPossibleStars(): number {
+    return getMaxStarsForWorlds(this.snapshot.selectedWorlds);
   }
 
   subscribe(listener: SessionListener): () => void {
@@ -145,26 +177,36 @@ export class GameSessionController {
   attachBeforeUnloadGuard(): void {
     if (typeof window === "undefined" || this.beforeUnloadHandler) return;
     this.beforeUnloadHandler = (event) => {
-      if (this.snapshot.student && this.snapshot.hasUnsavedChanges) {
+      if (this.snapshot.student) {
         event.preventDefault();
+        event.returnValue = "";
       }
     };
     window.addEventListener("beforeunload", this.beforeUnloadHandler);
   }
 
-  startNewSession(student: StudentProfile): void {
+  startNewSession(
+    student: StudentProfile,
+    selectedWorlds?: readonly WorldId[],
+    pinAuth?: SessionPinAuth | null,
+  ): void {
+    const chosen = normalizeSelectedWorlds(selectedWorlds);
+    const firstWorldId = chosen[0]!;
+    const firstLevelId = getLevelsForWorld(firstWorldId)[0]!.id;
     this.snapshotManager.importAllSnapshots({});
     this.draftSqlByLevel.clear();
     this.snapshot = {
       student,
+      pinAuth: pinAuth ?? null,
       lang: this.snapshot.lang,
       sessionStartedAtIso: new Date().toISOString(),
       resumedSessions: [],
-      currentWorldId: "M1",
-      currentLevelId: "N01",
-      selectedMapWorldId: "M1",
+      currentWorldId: firstWorldId,
+      currentLevelId: firstLevelId,
+      selectedMapWorldId: firstWorldId,
+      selectedWorlds: chosen,
       activeAttemptMode: "initial",
-      levels: createInitialLevelsState(),
+      levels: createInitialLevelsState(firstLevelId),
       telemetry: createEmptyTelemetry(),
       hasUnsavedChanges: false,
       audioMuted: this.snapshot.audioMuted,
@@ -174,30 +216,111 @@ export class GameSessionController {
 
   /**
    * Restores a verified save archive into memory, preserving all historical
-   * attempts, stars, SQLite snapshots, and appending a resumed-session span.
+   * attempts, stars, selected worlds, SQLite snapshots, and appending a resumed-session span.
    */
   resumeFromParsedZip(parsed: ParsedSaveZip): void {
     const { state } = parsed;
+    const chosen = normalizeSelectedWorlds(state.selectedWorlds);
+    const chosenSet = new Set<WorldId>(chosen);
+    const fallbackWorldId = chosen[0]!;
+    const fallbackLevelId = getLevelsForWorld(fallbackWorldId)[0]!.id;
+
+    const effectiveLevelId = chosenSet.has(getLevelById(state.currentLevelId).worldId)
+      ? state.currentLevelId
+      : fallbackLevelId;
+    const effectiveWorldId = getLevelById(effectiveLevelId).worldId;
+
+    const restoredLevels: Record<LevelId, LevelProgressState> = { ...state.levels };
+    if (!restoredLevels[fallbackLevelId].unlocked) {
+      restoredLevels[fallbackLevelId] = {
+        ...restoredLevels[fallbackLevelId],
+        unlocked: true,
+      };
+    }
+
     this.snapshotManager.importAllSnapshots(parsed.snapshotsByName);
     this.draftSqlByLevel.clear();
     const resumedAtIso = new Date().toISOString();
-    const levelState = state.levels[state.currentLevelId];
+    const levelState = restoredLevels[effectiveLevelId];
     const mode: AttemptMode = levelState.bestStars >= 1 ? "improve" : "initial";
 
     this.snapshot = {
       student: state.student,
+      pinAuth: state.pinAuth ?? null,
       lang: state.lang,
       sessionStartedAtIso: state.sessionStartedAtIso,
       resumedSessions: [
         ...state.resumedSessions,
         { resumedAtIso, savedAtIso: state.savedAtIso },
       ],
-      currentWorldId: state.currentWorldId,
-      currentLevelId: state.currentLevelId,
-      selectedMapWorldId: state.currentWorldId,
+      currentWorldId: effectiveWorldId,
+      currentLevelId: effectiveLevelId,
+      selectedMapWorldId: effectiveWorldId,
+      selectedWorlds: chosen,
       activeAttemptMode: mode,
-      levels: state.levels,
+      levels: restoredLevels,
       telemetry: state.telemetry,
+      hasUnsavedChanges: false,
+      audioMuted: this.snapshot.audioMuted,
+    };
+    this.emit();
+  }
+
+  /**
+   * Restores a decrypted temporary classroom recovery vault into memory,
+   * preserving SQLite snapshots, drafts, PIN auth, and marking unsaved changes
+   * so students remember to download a `.zip`.
+   */
+  restoreFromLocalRecovery(payload: LocalRecoveryPayload): void {
+    const decodedSnapshots: Record<string, Uint8Array> = {};
+    for (const [name, b64] of Object.entries(payload.snapshotsBase64)) {
+      decodedSnapshots[name] = base64ToUint8Array(b64);
+    }
+    this.snapshotManager.importAllSnapshots(decodedSnapshots);
+    this.draftSqlByLevel.clear();
+    for (const [levelId, draft] of Object.entries(payload.draftSqlByLevel)) {
+      this.draftSqlByLevel.set(levelId as LevelId, draft);
+    }
+    const s = payload.session;
+    const chosen = normalizeSelectedWorlds(s.selectedWorlds);
+    this.snapshot = {
+      student: s.student,
+      pinAuth: s.pinAuth,
+      lang: s.lang,
+      sessionStartedAtIso: s.sessionStartedAtIso,
+      resumedSessions: [...s.resumedSessions],
+      currentWorldId: s.currentWorldId,
+      currentLevelId: s.currentLevelId,
+      selectedMapWorldId: s.selectedMapWorldId,
+      selectedWorlds: chosen,
+      activeAttemptMode: s.activeAttemptMode,
+      levels: { ...s.levels },
+      telemetry: { ...s.telemetry },
+      hasUnsavedChanges: true,
+      audioMuted: s.audioMuted,
+    };
+    this.emit();
+  }
+
+  /**
+   * Clears the active session in RAM and returns to the initial empty state.
+   */
+  resetToEmpty(): void {
+    this.snapshotManager.importAllSnapshots({});
+    this.draftSqlByLevel.clear();
+    this.snapshot = {
+      student: null,
+      pinAuth: null,
+      lang: this.snapshot.lang,
+      sessionStartedAtIso: null,
+      resumedSessions: [],
+      currentWorldId: "M1",
+      currentLevelId: "N01",
+      selectedMapWorldId: "M1",
+      selectedWorlds: [...ALL_WORLD_IDS],
+      activeAttemptMode: "initial",
+      levels: createInitialLevelsState(),
+      telemetry: createEmptyTelemetry(),
       hasUnsavedChanges: false,
       audioMuted: this.snapshot.audioMuted,
     };
@@ -230,6 +353,7 @@ export class GameSessionController {
 
     const built = await buildSaveZip({
       student: this.snapshot.student,
+      ...(this.snapshot.pinAuth ? { pinAuth: this.snapshot.pinAuth } : {}),
       lang: this.snapshot.lang,
       filePrefix,
       sessionStartedAtIso: this.snapshot.sessionStartedAtIso,
@@ -237,6 +361,7 @@ export class GameSessionController {
       resumedSessions: this.snapshot.resumedSessions,
       currentWorldId: this.snapshot.currentWorldId,
       currentLevelId: this.snapshot.currentLevelId,
+      selectedWorlds: this.snapshot.selectedWorlds,
       worldChains,
       levels: this.snapshot.levels,
       telemetry: this.snapshot.telemetry,
@@ -262,6 +387,7 @@ export class GameSessionController {
   }
 
   selectMapWorld(worldId: WorldId): void {
+    if (!this.snapshot.selectedWorlds.includes(worldId)) return;
     if (this.snapshot.selectedMapWorldId === worldId) return;
     this.snapshot = { ...this.snapshot, selectedMapWorldId: worldId };
     this.emit();
@@ -269,8 +395,8 @@ export class GameSessionController {
 
   selectLevel(levelId: LevelId, mode: AttemptMode): void {
     const current = this.snapshot.levels[levelId];
-    if (!current.unlocked) return;
     const level = getLevelById(levelId);
+    if (!current.unlocked || !this.snapshot.selectedWorlds.includes(level.worldId)) return;
     this.snapshot = {
       ...this.snapshot,
       currentWorldId: level.worldId,
@@ -335,7 +461,7 @@ export class GameSessionController {
     };
 
     const nextBest = (stars > previousBestStars ? stars : previousBestStars) as 0 | 1 | 2 | 3;
-    const nextLevelId = getNextLevelId(levelId);
+    const nextLevelId = getNextLevelIdInSelection(levelId, this.snapshot.selectedWorlds);
     const wasNextUnlocked = nextLevelId ? this.snapshot.levels[nextLevelId].unlocked : true;
     const updatedLevels: Record<LevelId, LevelProgressState> = {
       ...this.snapshot.levels,

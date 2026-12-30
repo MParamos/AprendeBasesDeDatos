@@ -215,4 +215,33 @@ describe("zipArchiveCodec", () => {
     expect(bombZip.byteLength).toBeLessThan(1024 * 1024);
     await expect(parseSaveZip(bombZip)).rejects.toMatchObject({ code: "zip_err_too_large" });
   });
+
+  test("persists and validates selectedWorlds across roundtrip", async () => {
+    const built = await buildSaveZip({
+      ...makeSampleBuildParams(),
+      selectedWorlds: ["M3", "M1"],
+    });
+    const parsed = await parseSaveZip(built.zipBytes);
+    expect(parsed.state.selectedWorlds).toEqual(["M1", "M3"]);
+    expect(parsed.embeddedReportText).toContain("Mundo 1");
+    expect(parsed.embeddedReportText).toContain("Mundo 3");
+
+    const invalidZip = zipSync({
+      "partida/estado.json": encoder.encode(
+        JSON.stringify({ ...parsed.state, selectedWorlds: [] }),
+      ),
+    });
+    await expect(parseSaveZip(invalidZip)).rejects.toMatchObject({
+      code: "zip_err_incompatible_format",
+    });
+
+    const dupWorldZip = zipSync({
+      "partida/estado.json": encoder.encode(
+        JSON.stringify({ ...parsed.state, selectedWorlds: ["M1", "M1"] }),
+      ),
+    });
+    await expect(parseSaveZip(dupWorldZip)).rejects.toMatchObject({
+      code: "zip_err_incompatible_format",
+    });
+  });
 });

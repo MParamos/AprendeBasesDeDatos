@@ -128,6 +128,4 @@ export const levelN22: SqlLevelDefinition = {
       fr: "Bonus complet : `SELECT mapa, ROUND(AVG(puntos), 1) AS moy FROM partidas WHERE oficial = 1 GROUP BY mapa HAVING AVG(puntos) > 60 ORDER BY moy DESC LIMIT 2;`.",
     },
   ],
-  referenceSolutionSql: `SELECT equipo, COUNT(*) AS partidas FROM partidas GROUP BY equipo HAVING COUNT(*) >= 5;
-SELECT mapa, ROUND(AVG(puntos), 2) AS media_puntos FROM partidas WHERE oficial = 1 GROUP BY mapa HAVING AVG(puntos) > 60 ORDER BY media_puntos DESC LIMIT 2;`,
 };

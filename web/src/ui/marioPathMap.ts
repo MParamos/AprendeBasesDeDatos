@@ -5,6 +5,7 @@
 
 import {
   WORLDS,
+  formatWorldLabel,
   getLevelById,
   getLevelsForWorld,
   getWorldById,
@@ -149,8 +150,11 @@ function renderTrackHtml(
             title: level.title[lang],
           });
 
+      const markerLabel = snapshot.student
+        ? `${snapshot.student.firstName} ${snapshot.student.lastName}`
+        : i18n.t("map_you_are_here");
       const currentMarker = isCurrent
-        ? `<span class="map-current-marker">${renderStickFigureSvg({ className: "map-stickman-svg", variant: "mini" })}<span class="map-current-label">${escapeHtml(i18n.t("map_you_are_here"))}</span></span>`
+        ? `<span class="map-current-marker" title="${escapeHtml(markerLabel)}">${renderStickFigureSvg({ className: "map-stickman-svg", variant: "mini" })}<span class="map-current-label">${escapeHtml(markerLabel)}</span></span>`
         : "";
 
       const caption = panoramic
@@ -267,7 +271,7 @@ export function mountMarioPathMap(
     popover.innerHTML = `
       <div class="map-popover-head">
         <div>
-          <div class="map-popover-kicker">${escapeHtml(`${level.worldId} · ${level.id} · ${typeLabel}`)}</div>
+          <div class="map-popover-kicker">${escapeHtml(`${formatWorldLabel(level.worldId, lang)} · ${level.id} · ${typeLabel}`)}</div>
           <div class="map-popover-title">${escapeHtml(level.title[lang])}</div>
         </div>
         <button type="button" class="modal-close-btn" data-close-popover aria-label="${escapeHtml(i18n.t("map_popover_close_aria"))}">✕</button>
@@ -332,23 +336,26 @@ export function mountMarioPathMap(
   const renderFullMapContent = () => {
     if (!latestSnapshot) return;
     const lang = i18n.getLang();
-    const worldsHtml = WORLDS.map((world) => {
-      const levels = getLevelsForWorld(world.id);
-      const earned = levels.reduce((sum, entry) => sum + latestSnapshot!.levels[entry.id].bestStars, 0);
-      return `
-        <section class="full-map-world-card">
-          <div class="full-map-world-head">
-            <div class="full-map-world-title">${world.icon} ${world.id} · ${escapeHtml(world.title[lang])}</div>
-            <div class="full-map-world-stars">${escapeHtml(
-              i18n.t("world_stars_ratio", { earned, total: world.maxStars }),
-            )}</div>
-          </div>
-          <div class="mario-map-scroll">
-            ${renderTrackHtml(levels, latestSnapshot!, i18n, true, recentlyUnlockedId)}
-          </div>
-        </section>
-      `;
-    }).join("");
+    const selectedSet = new Set(latestSnapshot.selectedWorlds);
+    const worldsHtml = WORLDS.filter((w) => selectedSet.has(w.id))
+      .map((world) => {
+        const levels = getLevelsForWorld(world.id);
+        const earned = levels.reduce((sum, entry) => sum + latestSnapshot!.levels[entry.id].bestStars, 0);
+        return `
+          <section class="full-map-world-card">
+            <div class="full-map-world-head">
+              <div class="full-map-world-title">${world.icon} ${escapeHtml(formatWorldLabel(world.id, lang))} · ${escapeHtml(world.title[lang])}</div>
+              <div class="full-map-world-stars">${escapeHtml(
+                i18n.t("world_stars_ratio", { earned, total: world.maxStars }),
+              )}</div>
+            </div>
+            <div class="mario-map-scroll">
+              ${renderTrackHtml(levels, latestSnapshot!, i18n, true, recentlyUnlockedId)}
+            </div>
+          </section>
+        `;
+      })
+      .join("");
 
     fullMapModal.innerHTML = `
       <div class="modal-card modal-card--full-map">
@@ -386,7 +393,7 @@ export function mountMarioPathMap(
     stripContainer.innerHTML = `
       <div class="mario-map-header">
         <div class="mario-map-title-group">
-          <span class="mario-map-world-label">${world.icon} ${world.id} · ${escapeHtml(world.title[lang])}</span>
+          <span class="mario-map-world-label">${world.icon} ${escapeHtml(formatWorldLabel(world.id, lang))} · ${escapeHtml(world.title[lang])}</span>
           <span class="mario-map-world-sub">— ${escapeHtml(world.subtitle[lang])}</span>
         </div>
         <button type="button" class="btn btn-secondary btn-sm" id="expandMapBtn">${escapeHtml(i18n.t("map_expand_btn"))}</button>

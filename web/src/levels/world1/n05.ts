@@ -87,40 +87,36 @@ export const N05_LEVEL: World1LevelDefinition = {
       {
         rowId: "r1",
         cells: [
-          { cellId: "r1-c1", text: { es: "Esther Colero", en: "Justin Case", fr: "Alain Proviste" }, isAnomaly: false },
-          { cellId: "r1-c2", text: { es: "Bases de Datos", en: "Databases", fr: "Bases de Données" }, isAnomaly: false },
-          { cellId: "r1-c3", text: { es: "Armando Bronca", en: "Armando Bronca", fr: "Armando Bronca" }, isAnomaly: false },
-          { cellId: "r1-c4", text: { es: "D-204", en: "D-204", fr: "D-204" }, isAnomaly: true },
+          { cellId: "r1-c1", text: { es: "Esther Colero", en: "Justin Case", fr: "Alain Proviste" } },
+          { cellId: "r1-c2", text: { es: "Bases de Datos", en: "Databases", fr: "Bases de Données" } },
+          { cellId: "r1-c3", text: { es: "Armando Bronca", en: "Armando Bronca", fr: "Armando Bronca" } },
+          { cellId: "r1-c4", text: { es: "D-204", en: "D-204", fr: "D-204" } },
         ],
       },
       {
         rowId: "r2",
         cells: [
-          { cellId: "r2-c1", text: { es: "Aitor Tilla", en: "Paige Turner", fr: "Eva Nouie" }, isAnomaly: false },
-          { cellId: "r2-c2", text: { es: "Bases de Datos", en: "Databases", fr: "Bases de Données" }, isAnomaly: false },
-          { cellId: "r2-c3", text: { es: "Armando Bronca", en: "Armando Bronca", fr: "Armando Bronca" }, isAnomaly: false },
-          { cellId: "r2-c4", text: { es: "D-310 (!)", en: "D-310 (!)", fr: "D-310 (!)" }, isAnomaly: true },
+          { cellId: "r2-c1", text: { es: "Aitor Tilla", en: "Paige Turner", fr: "Eva Nouie" } },
+          { cellId: "r2-c2", text: { es: "Bases de Datos", en: "Databases", fr: "Bases de Données" } },
+          { cellId: "r2-c3", text: { es: "Armando Bronca", en: "Armando Bronca", fr: "Armando Bronca" } },
+          { cellId: "r2-c4", text: { es: "D-310", en: "D-310", fr: "D-310" } },
         ],
       },
       {
         rowId: "r3",
         cells: [
-          { cellId: "r3-c1", text: { es: "Lola Mento", en: "Barry Cade", fr: "Sarah Croche" }, isAnomaly: false },
-          { cellId: "r3-c2", text: { es: "Redes", en: "Networks", fr: "Réseaux" }, isAnomaly: false },
-          { cellId: "r3-c3", text: { es: "Zoila Guerra", en: "Sue Flay", fr: "Jean Aymar" }, isAnomaly: false },
-          { cellId: "r3-c4", text: { es: "D-112", en: "D-112", fr: "D-112" }, isAnomaly: false },
+          { cellId: "r3-c1", text: { es: "Lola Mento", en: "Barry Cade", fr: "Sarah Croche" } },
+          { cellId: "r3-c2", text: { es: "Redes", en: "Networks", fr: "Réseaux" } },
+          { cellId: "r3-c3", text: { es: "Zoila Guerra", en: "Sue Flay", fr: "Jean Aymar" } },
+          { cellId: "r3-c4", text: { es: "D-112", en: "D-112", fr: "D-112" } },
         ],
       },
     ],
+    expectedSelectionHash: "7e81cf2d4fa3a2bbccb82eb48c9c0a3d07a6f04468b626966fb8fa80bb32fc3f",
     hint: {
       es: "Mira la columna «Despacho» de las dos filas donde aparece el mismo profesor (Armando Bronca).",
       en: "Look at the 'Office' column in the two rows belonging to Armando Bronca.",
       fr: "Regardez la colonne « Bureau » des deux lignes d'Armando Bronca.",
-    },
-    explanation: {
-      es: "¡Exacto! Armando Bronca aparece con D-204 en una fila y D-310 en otra: un error clásico por no separar `profesores` en su propia tabla.",
-      en: "Spot on! Armando Bronca shows both D-204 and D-310—a classic update anomaly caused by not splitting teachers into their own table.",
-      fr: "Exact ! Armando Bronca affiche D-204 puis D-310 : anomalie classique faute d'une table dédiée aux professeurs.",
     },
   },
   practiceTitle: {
@@ -146,16 +142,11 @@ export const N05_LEVEL: World1LevelDefinition = {
         { id: "insert", label: { es: "Anomalía de inserción", en: "Insertion anomaly", fr: "Anomalie d'insertion" } },
         { id: "delete", label: { es: "Anomalía de borrado", en: "Deletion anomaly", fr: "Anomalie de suppression" } },
       ],
-      correctOptionId: "update",
+      answerHash: "0b86648ab36ebf69c49bc90331d9e42bd726e0623be83a7ba9496f75c9e1a8ff",
       hint: {
         es: "El dato ya existía y falló al modificarlo en todos sus duplicados.",
         en: "Existing data became contradictory after a partial edit.",
         fr: "Des données existantes deviennent contradictoires après modification partielle.",
-      },
-      explanation: {
-        es: "Cuando un dato repetido se edita parcialmente ocurre una anomalía de actualización.",
-        en: "Partially editing duplicated facts causes an update anomaly.",
-        fr: "Modifier partiellement une donnée dupliquée crée une anomalie de mise à jour.",
       },
     },
     {
@@ -170,16 +161,11 @@ export const N05_LEVEL: World1LevelDefinition = {
         { id: "update", label: { es: "Anomalía de actualización", en: "Update anomaly", fr: "Anomalie de mise à jour" } },
         { id: "delete", label: { es: "Anomalía de borrado", en: "Deletion anomaly", fr: "Anomalie de suppression" } },
       ],
-      correctOptionId: "insert",
+      answerHash: "dbd3a6a0a3c9e084376aab34cd5ce7747d15c87a4b04e5c2e6d86f05ebff7161",
       hint: {
         es: "No te deja dar de alta un elemento nuevo de forma independiente.",
         en: "You are blocked from inserting a new independent entity.",
         fr: "Impossible d'insérer une nouvelle entité indépendante.",
-      },
-      explanation: {
-        es: "Mezclar dos entidades en una tabla impide crear una sin la otra (anomalía de inserción).",
-        en: "Mixing entities in one table prevents creating one without the other.",
-        fr: "Mélanger deux entités empêche d'en créer une sans l'autre.",
       },
     },
     {
@@ -194,16 +180,11 @@ export const N05_LEVEL: World1LevelDefinition = {
         { id: "insert", label: { es: "Anomalía de inserción", en: "Insertion anomaly", fr: "Anomalie d'insertion" } },
         { id: "update", label: { es: "Anomalía de actualización", en: "Update anomaly", fr: "Anomalie de mise à jour" } },
       ],
-      correctOptionId: "delete",
+      answerHash: "dec4c00dd05488100674ca2d3c07af93ee5ca08c7dfd2c8ab5d1bb623222def8",
       hint: {
         es: "Se pierde información valiosa como efecto secundario de eliminar otra fila.",
         en: "Unrelated valuable info vanishes when deleting one row.",
         fr: "Une information utile disparaît en supprimant une autre ligne.",
-      },
-      explanation: {
-        es: "Una anomalía de borrado destruye datos independientes al eliminar un registro ligado.",
-        en: "A deletion anomaly destroys independent data alongside a removed row.",
-        fr: "Une anomalie de suppression détruit des faits indépendants.",
       },
     },
     {
@@ -231,16 +212,11 @@ export const N05_LEVEL: World1LevelDefinition = {
           },
         },
       ],
-      correctOptionId: "split_clean",
+      answerHash: "3941664ba566989441dc02d0062c81e4db203e38bac8990f091ef5ee92b8c94b",
       hint: {
         es: "Cada entidad real debe vivir en su propia tabla una sola vez.",
         en: "Each real-world entity belongs once in its own dedicated table.",
         fr: "Chaque entité réelle doit vivre une seule fois dans sa propre table.",
-      },
-      explanation: {
-        es: "Separar cada entidad y conectarlas con claves evita duplicados y anomalías.",
-        en: "Separating entities and linking them by keys eliminates redundancy and anomalies.",
-        fr: "Séparer les entités et les relier par clés supprime redondance et anomalies.",
       },
     },
   ],
@@ -266,16 +242,11 @@ export const N05_LEVEL: World1LevelDefinition = {
         { id: "rel", label: { es: "Mito: Relacional es la opción recomendada", en: "Myth: Relational is recommended", fr: "Mythe : le relationnel est recommandé" } },
         { id: "nosql", label: { es: "Cierto: NoSQL siempre gana", en: "True: NoSQL always wins", fr: "Vrai : NoSQL gagne toujours" } },
       ],
-      correctOptionId: "rel",
+      answerHash: "8442b2fd678310f315160464f9cf3e69b85a10746dabbd68e35f5fc0886d525b",
       hint: {
         es: "Reservas y facturas exigen integridad y transacciones exactas.",
         en: "Bookings and invoices require strict integrity and transactions.",
         fr: "Réservations et factures exigent intégrité et transactions.",
-      },
-      explanation: {
-        es: "SQL lleva décadas evolucionando y sigue siendo el estándar para datos estructurados y transaccionales.",
-        en: "SQL continues to evolve and remains the gold standard for structured transactional data.",
-        fr: "SQL évolue constamment et reste la référence pour les données structurées.",
       },
     },
     {
@@ -289,16 +260,11 @@ export const N05_LEVEL: World1LevelDefinition = {
         { id: "nosql", label: { es: "NoSQL justificada", en: "NoSQL justified", fr: "NoSQL justifié" } },
         { id: "rel", label: { es: "Solo relacional clásica", en: "Relational only", fr: "Relationnel uniquement" } },
       ],
-      correctOptionId: "nosql",
+      answerHash: "3b6482f7f703285757268102eab66acdcbe81924368e5d779e774cb807e87907",
       hint: {
         es: "Escala horizontal masiva y documentos sin estructura rígida.",
         en: "Massive horizontal scale paired with flexible documents.",
         fr: "Échelle horizontale massive et documents variables.",
-      },
-      explanation: {
-        es: "Ahí sí brilla un motor NoSQL documental distribuido.",
-        en: "Distributed document NoSQL engines excel at this exact profile.",
-        fr: "Les moteurs NoSQL documentaires distribués y excellent.",
       },
     },
     {
@@ -312,16 +278,11 @@ export const N05_LEVEL: World1LevelDefinition = {
         { id: "rel", label: { es: "Relacional recomendada", en: "Relational recommended", fr: "Relationnel recommandé" } },
         { id: "nosql", label: { es: "NoSQL obligatoria", en: "NoSQL required", fr: "NoSQL obligatoire" } },
       ],
-      correctOptionId: "rel",
+      answerHash: "658521726c608395793262b8855c70275731acda825b88dfa004a5235ae0ad5a",
       hint: {
         es: "Entidades bien definidas con relaciones claras y volumen moderado.",
         en: "Well-defined entities with clear relationships and moderate scale.",
         fr: "Entités claires reliées entre elles à volume modéré.",
-      },
-      explanation: {
-        es: "Una base relacional garantiza integridad de historiales y cruces sencillos con JOIN.",
-        en: "A relational DB secures history integrity and enables effortless JOINs.",
-        fr: "Une base relationnelle assure l'intégrité et des jointures simples.",
       },
     },
   ],

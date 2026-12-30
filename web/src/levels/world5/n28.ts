@@ -262,48 +262,4 @@ export const levelN28: SqlLevelDefinition = {
       fr: "Pour le Bonus 12/12 terminez par `LEFT JOIN ... WHERE ... IS NULL` ou `JOIN + GROUP BY + HAVING`.",
     },
   ],
-  referenceSolutionSql: `CREATE TABLE autores (
-  id INTEGER PRIMARY KEY,
-  nombre TEXT NOT NULL UNIQUE
-);
-CREATE TABLE libros (
-  id INTEGER PRIMARY KEY,
-  titulo TEXT NOT NULL,
-  anio INTEGER CHECK (anio >= 1900),
-  autor_id INTEGER NOT NULL,
-  disponible INTEGER DEFAULT 1,
-  FOREIGN KEY (autor_id) REFERENCES autores(id)
-);
-CREATE TABLE prestamos (
-  id INTEGER PRIMARY KEY,
-  libro_id INTEGER NOT NULL,
-  lector TEXT NOT NULL,
-  estado TEXT NOT NULL,
-  FOREIGN KEY (libro_id) REFERENCES libros(id)
-);
-INSERT INTO autores (id, nombre) VALUES
-  (1, 'Lola Mento'),
-  (2, 'Ana Crónica'),
-  (3, 'Zacaría Flores');
-INSERT INTO libros (id, titulo, anio, autor_id) VALUES
-  (1, 'Cronicas SQL', 2022, 1),
-  (2, 'Puentes de Datos', 2023, 1),
-  (3, 'Algebra Viva', 2021, 2),
-  (4, 'Indices B-Tree', 2024, 2),
-  (5, 'Transacciones Zen', 2025, 1);
-INSERT INTO prestamos (id, libro_id, lector, estado) VALUES
-  (1, 1, 'Esther Colero', 'activo'),
-  (2, 2, 'Aitor Tilla', 'devuelto'),
-  (3, 3, 'Elba Lazo', 'activo'),
-  (4, 4, 'Armando Bronca', 'devuelto');
-BEGIN;
-UPDATE libros SET anio = 1999 WHERE id = 1;
-ROLLBACK;
-BEGIN;
-INSERT INTO prestamos (id, libro_id, lector, estado) VALUES (5, 5, 'Lola Mento', 'activo');
-UPDATE libros SET disponible = 0 WHERE id = 5;
-COMMIT;
-DELETE FROM prestamos WHERE id = 2;
-SELECT a.nombre, l.titulo FROM autores a INNER JOIN libros l ON a.id = l.autor_id;
-SELECT a.nombre FROM autores a LEFT JOIN libros l ON a.id = l.autor_id WHERE l.id IS NULL;`,
 };

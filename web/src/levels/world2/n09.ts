@@ -147,11 +147,4 @@ export const levelN09: SqlLevelDefinition = {
       fr: "Après avoir inséré vos 4 jeux, exécutez `SELECT * FROM videojuegos;` pour vérifier.",
     },
   ],
-  referenceSolutionSql: `INSERT INTO videojuegos (id, titulo, genero, anio, precio)
-VALUES
-  (1, 'Pixel Odyssey', 'RPG', 1996, 34.95),
-  (2, 'Turbo Kart 64', 'Carreras', 1997, 24.50),
-  (3, 'Cyber Ninja', 'Accion', 1991, 18.00),
-  (4, 'Star Blocks', 'Puzzle', 1989, 12.90);
-SELECT * FROM videojuegos;`,
 };

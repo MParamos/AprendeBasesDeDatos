@@ -136,7 +136,4 @@ export const levelN26: SqlLevelDefinition = {
       fr: "Bonus : `SELECT a.nombre, COUNT(l.id) AS nb_livres FROM autores a LEFT JOIN libros l ON a.id = l.autor_id GROUP BY a.id, a.nombre;`.",
     },
   ],
-  referenceSolutionSql: `SELECT a.nombre, l.titulo FROM autores a LEFT JOIN libros l ON a.id = l.autor_id;
-SELECT a.nombre FROM autores a LEFT JOIN libros l ON a.id = l.autor_id WHERE l.id IS NULL;
-SELECT a.nombre, COUNT(l.id) AS total_libros FROM autores a LEFT JOIN libros l ON a.id = l.autor_id GROUP BY a.id, a.nombre;`,
 };

@@ -4,8 +4,16 @@
  * full World 1 mastery (`21/21 ★`) unlocking World 2 (`M2` / `N08`).
  */
 
+import { verifyConceptChoice } from "../../web/src/domain/answerHash";
 import { WORLD1_LEVELS, WORLD1_LEVEL_IDS } from "../../web/src/levels/world1";
-import { assert, completeWorld1Level, runStandaloneSpec, type E2eSpec } from "./helpers";
+import {
+  assert,
+  completeOnboarding,
+  completeWorld1Level,
+  dismissLevelTransition,
+  runStandaloneSpec,
+  type E2eSpec,
+} from "./helpers";
 
 export const phase3World1Spec: E2eSpec = {
   name: "phase3-world1",
@@ -18,6 +26,7 @@ export const phase3World1Spec: E2eSpec = {
         await page.fill("#studentGroup", "1º DAW");
         await page.click("#startNewBtn");
         await page.waitForSelector("#sessionModal", { state: "hidden", timeout: 3000 });
+        await completeOnboarding(page);
 
         for (const levelId of WORLD1_LEVEL_IDS) {
           const def = WORLD1_LEVELS[levelId];
@@ -37,7 +46,9 @@ export const phase3World1Spec: E2eSpec = {
 
             // Pick a wrong choice on task #1 and verify strictly neutral feedback.
             const firstTask = def.practiceTasks[0]!;
-            const wrongOpt = firstTask.options.find((opt) => opt.id !== firstTask.correctOptionId)!;
+            const wrongOpt = firstTask.options.find(
+              (opt) => !verifyConceptChoice(def.id, firstTask.id, opt.id, firstTask.answerHash),
+            )!;
             await page.click(`[data-task-id="${firstTask.id}"][data-option-id="${wrongOpt.id}"]`);
             assert(
               (await page.locator(`[data-task-id="${firstTask.id}"][data-option-id="${wrongOpt.id}"].is-selected`).count()) === 1,
@@ -69,6 +80,29 @@ export const phase3World1Spec: E2eSpec = {
             );
             await page.click("[data-celebration-retry]");
             await page.waitForSelector("#levelCelebrationModal", { state: "hidden", timeout: 3000 });
+
+            // Verify retry cleared ALL previous answers while keeping the guide completed.
+            assert(
+              (await page.locator('[data-task-id][aria-pressed="true"]').count()) === 0,
+              "Retry after 0★ failure must clear all previous selections",
+            );
+            assert(
+              await page.locator("[data-step-next]").isDisabled(),
+              "Guide must remain completed on retry after 0★ failure",
+            );
+
+            // Verify RAM-only BroadcastChannel multi-tab warning banner.
+            const secondTab = await page.context().newPage();
+            try {
+              await secondTab.goto(env.baseUrl, { waitUntil: "domcontentloaded" });
+              await page.waitForSelector("#multiTabBanner:not(.is-hidden)", { timeout: 3000 });
+            } finally {
+              await secondTab.close();
+            }
+            await page.waitForSelector("#multiTabBanner.is-hidden", {
+              state: "attached",
+              timeout: 3000,
+            });
 
             // Revise N01 to all correct + bonus (guide already complete) -> 3★ blind pass!
             await completeWorld1Level(page, def, { withBonus: true });
@@ -104,7 +138,7 @@ export const phase3World1Spec: E2eSpec = {
                 (await page.locator("#levelTransitionOverlay .padlock-half-right").count()) === 1,
               "Unlock transition overlay must include stickman SVG and breaking padlock halves",
             );
-            await page.waitForSelector("#levelTransitionOverlay", { state: "hidden", timeout: 4000 });
+            await dismissLevelTransition(page);
             continue;
           } else if (levelId === "N03") {
             await page.click('[data-sync-field="score"]');
@@ -117,6 +151,9 @@ export const phase3World1Spec: E2eSpec = {
               (await page.locator("#checkAnomalyCellsBtn").count()) === 0,
               "N05 blind mode must not include an inline check-cells button",
             );
+            const tableText =
+              (await page.locator(".w1-mini-table:has([data-anomaly-cell])").textContent()) ?? "";
+            assert(!tableText.includes("(!)"), `N05 table must not contain visual cue '(!)': ${tableText}`);
           } else if (levelId === "N07") {
             await page.click('[data-n07-tab="btree"]');
             await page.selectOption("#btreeTargetSelect", "15");
@@ -134,7 +171,7 @@ export const phase3World1Spec: E2eSpec = {
           await page.waitForSelector("#levelCelebrationModal:not(.is-hidden)", { timeout: 3000 });
           await page.click("[data-celebration-next]");
           await page.waitForSelector("#levelCelebrationModal", { state: "hidden", timeout: 3000 });
-          await page.waitForSelector("#levelTransitionOverlay", { state: "hidden", timeout: 4000 });
+          await dismissLevelTransition(page);
         }
 
         // Verify World 1 is mastered at 21/21 ★ and World 2 (N08) is now unlocked.

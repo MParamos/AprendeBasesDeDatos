@@ -118,17 +118,4 @@ export const levelN24: SqlLevelDefinition = {
       fr: "Bonus : ajoutez `ON DELETE RESTRICT` à la fin de la déclaration `FOREIGN KEY`.",
     },
   ],
-  referenceSolutionSql: `CREATE TABLE libros (
-  id INTEGER PRIMARY KEY,
-  titulo TEXT NOT NULL,
-  autor_id INTEGER NOT NULL,
-  anio INTEGER,
-  FOREIGN KEY (autor_id) REFERENCES autores(id) ON DELETE RESTRICT
-);
-INSERT INTO libros (id, titulo, autor_id, anio) VALUES (99, 'Libro Huerfano', 999, 2025);
-INSERT INTO libros (id, titulo, autor_id, anio) VALUES
-  (1, 'Historia del Bit', 1, 2021),
-  (2, 'SQL Relacional', 2, 2023),
-  (3, 'Claves y Puentes', 1, 2024),
-  (4, 'Algebra de Codd', 3, 2022);`,
 };

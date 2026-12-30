@@ -47,7 +47,15 @@ export function loadSqlJs(): Promise<SqlJsStatic> {
 
     if (win?.initSqlJs) {
       return win.initSqlJs({
-        locateFile: () => resolveRelativeAsset(APP_CONFIG.assets.sqlJsWasm),
+        locateFile: () => {
+          if (typeof document !== "undefined") {
+            const scriptEl = document.querySelector<HTMLScriptElement>('script[src*="sql-wasm.js"]');
+            if (scriptEl?.src) {
+              return scriptEl.src.replace(/sql-wasm\.js(\?.*)?$/, "sql-wasm.wasm");
+            }
+          }
+          return resolveRelativeAsset(APP_CONFIG.assets.sqlJsWasm);
+        },
       });
     }
 

@@ -52,11 +52,11 @@
       <main class="content-body">
 <h1>Legal Notice &amp; Privacy</h1>
         <p class="lead">Zero-backend classroom privacy architecture paired with transparent GNU GPLv3 terms.</p>
-        <h2>Privacy Policy (100% Browser RAM)</h2>
+        <h2>Privacy Policy (Zero Backend, Encrypted Temporary Recovery)</h2>
         <ul>
           <li>No user accounts, databases, or server-side form submissions exist anywhere in this application.</li>
-          <li>Student names, groups, SQL queries, snapshots, and <code>/corrector</code> batch evaluations remain strictly inside browser RAM and vanish when the tab closes.</li>
-          <li>Zero tracking cookies, zero <code>localStorage</code>, zero <code>sessionStorage</code>, and zero <code>IndexedDB</code> are used to persist personal data.</li>
+          <li>During student play, a temporary copy is stored in <code>IndexedDB</code> encrypted via Web Crypto (<code>PBKDF2</code> + <code>AES-GCM</code>) using first name, last name, optional group, and a unique one-time 6-digit PIN (never auto-resumed; expires after 90 min or date change; locks after 5 min of inactivity). The teacher grader (<code>/corrector</code>) runs in RAM only.</li>
+          <li>Zero tracking cookies, zero <code>localStorage</code>, and zero <code>sessionStorage</code> store personal data. Keeping the signed <code>.zip</code> outside the classroom PC (cloud or email) is the sole guarantee across shutdowns.</li>
           <li><strong>Optional anonymous analytics:</strong> Self-hosted, cookieless Umami analytics (<code>stats.miguelparamos.es</code>) may be injected by the reverse proxy to count anonymous page views only—never names, queries, or save contents.</li>
         </ul>
         <h2>GNU GPLv3 Disclaimer</h2>

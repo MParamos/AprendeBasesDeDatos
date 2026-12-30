@@ -15,13 +15,12 @@ import { escapeHtml } from "./html";
 export interface TopBarCallbacks {
   readonly onToggleMute: () => void;
   readonly onOpenMap: () => void;
-  readonly onOpenHelp: () => void;
   readonly onSaveZip: () => void;
 }
 
 export interface TopBarController {
   setStudent(student: StudentProfile | null): void;
-  setTotalStars(earnedStars: number): void;
+  setTotalStars(earnedStars: number, maxStars?: number): void;
   setAudioMuted(muted: boolean): void;
   setSessionActive(active: boolean): void;
   showToast(key: TranslationKey, vars?: Record<string, string | number>): void;
@@ -58,7 +57,6 @@ export function mountTopBar(
         <div class="toolbar-actions">
           <button type="button" id="muteAudioBtn" class="btn btn-secondary btn-sm" data-i18n-aria-label="btn_mute_aria" aria-label="${escapeHtml(i18n.t("btn_mute_aria"))}" aria-pressed="false"></button>
           <button type="button" id="mapBtn" class="btn btn-secondary btn-sm" data-i18n="btn_map" disabled>${escapeHtml(i18n.t("btn_map"))}</button>
-          <button type="button" id="helpBtn" class="btn btn-secondary btn-sm" data-i18n="btn_help">${escapeHtml(i18n.t("btn_help"))}</button>
           <button type="button" id="saveZipBtn" class="btn btn-primary btn-sm" data-i18n="btn_save_zip" disabled>${escapeHtml(i18n.t("btn_save_zip"))}</button>
         </div>
       </div>
@@ -70,11 +68,11 @@ export function mountTopBar(
   const globalStarsBadge = headerEl.querySelector<HTMLSpanElement>("#globalStarsBadge")!;
   const muteAudioBtn = headerEl.querySelector<HTMLButtonElement>("#muteAudioBtn")!;
   const mapBtn = headerEl.querySelector<HTMLButtonElement>("#mapBtn")!;
-  const helpBtn = headerEl.querySelector<HTMLButtonElement>("#helpBtn")!;
   const saveZipBtn = headerEl.querySelector<HTMLButtonElement>("#saveZipBtn")!;
   const toastEl = headerEl.querySelector<HTMLDivElement>("#topBarToast")!;
 
   let currentStars = 0;
+  let currentMaxStars = TOTAL_MAX_STARS;
   let audioMuted = false;
   let toastTimer: number | null = null;
   let activeToastKey: TranslationKey | null = null;
@@ -83,11 +81,11 @@ export function mountTopBar(
   const renderStars = () => {
     globalStarsBadge.textContent = i18n.t("stars_global_label", {
       earned: currentStars,
-      total: TOTAL_MAX_STARS,
+      total: currentMaxStars,
     });
     globalStarsBadge.setAttribute(
       "aria-label",
-      i18n.t("stars_global_aria", { earned: currentStars, total: TOTAL_MAX_STARS }),
+      i18n.t("stars_global_aria", { earned: currentStars, total: currentMaxStars }),
     );
   };
 
@@ -117,7 +115,6 @@ export function mountTopBar(
 
   muteAudioBtn.addEventListener("click", callbacks.onToggleMute);
   mapBtn.addEventListener("click", callbacks.onOpenMap);
-  helpBtn.addEventListener("click", callbacks.onOpenHelp);
   saveZipBtn.addEventListener("click", callbacks.onSaveZip);
 
   return {
@@ -131,8 +128,9 @@ export function mountTopBar(
       studentBadge.textContent = `${student.firstName} ${student.lastName}${groupPart}`;
       studentBadge.classList.remove("is-hidden");
     },
-    setTotalStars(earnedStars) {
+    setTotalStars(earnedStars, maxStars = TOTAL_MAX_STARS) {
       currentStars = earnedStars;
+      currentMaxStars = maxStars;
       renderStars();
     },
     setAudioMuted(muted) {

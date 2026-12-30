@@ -123,5 +123,4 @@ export const levelN27: SqlLevelDefinition = {
       fr: "Bonus Top 3 : `SELECT s.nombre, COUNT(p.id) AS total FROM socios s LEFT JOIN prestamos p ON s.id = p.socio_id WHERE s.ciudad <> '' GROUP BY s.id, s.nombre HAVING COUNT(p.id) >= 1 ORDER BY total DESC LIMIT 3;`.",
     },
   ],
-  referenceSolutionSql: `SELECT s.nombre, COUNT(p.id) AS total FROM socios s LEFT JOIN prestamos p ON s.id = p.socio_id WHERE p.anio >= 2024 GROUP BY s.id, s.nombre HAVING COUNT(p.id) >= 1 ORDER BY total DESC LIMIT 3;`,
 };

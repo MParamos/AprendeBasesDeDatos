@@ -169,12 +169,4 @@ export const levelN18: SqlLevelDefinition = {
       fr: "Pour le Bonus vérifiez le total : `SELECT SUM(saldo) FROM cuentas;`.",
     },
   ],
-  referenceSolutionSql: `BEGIN;
-UPDATE cuentas SET saldo = saldo - 200 WHERE id = 1;
-UPDATE cuentas SET saldo = saldo + 200 WHERE id = 2;
-SAVEPOINT antes_ajuste;
-UPDATE cuentas SET saldo = saldo - 500 WHERE id = 3;
-ROLLBACK TO antes_ajuste;
-COMMIT;
-SELECT SUM(saldo) FROM cuentas;`,
 };

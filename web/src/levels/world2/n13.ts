@@ -172,15 +172,4 @@ export const levelN13: SqlLevelDefinition = {
       fr: "Omettre `socio_activo` dans un INSERT laisse SQLite renseigner `1` automatiquement (Bonus).",
     },
   ],
-  referenceSolutionSql: `CREATE TABLE clientes (
-  id INTEGER PRIMARY KEY,
-  nombre TEXT NOT NULL,
-  email TEXT UNIQUE NOT NULL,
-  edad INTEGER CHECK (edad >= 14),
-  socio_activo INTEGER DEFAULT 1
-);
-INSERT INTO clientes (id, nombre, email, edad) VALUES
-  (1, 'Esther Colero', 'esther@pixelvault.test', 22),
-  (2, 'Lola Mento', 'lola@pixelvault.test', 19),
-  (3, 'Armando Bronca', 'armando@pixelvault.test', 27);`,
 };

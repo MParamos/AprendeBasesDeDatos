@@ -93,4 +93,34 @@ describe("GameSessionController blind attempts and unlock tracking", () => {
     expect(controller.getSnapshot().levels.N01.bestStars).toBe(3);
     expect(controller.getSnapshot().levels.N01.attempts.length).toBe(2);
   });
+
+  test("supports single-world and non-consecutive world itineraries cleanly", () => {
+    const singleWorld = new GameSessionController("es");
+    singleWorld.startNewSession(
+      { firstName: "Elba", lastName: "Lazo", group: "1º DAW" },
+      ["M3"],
+    );
+    expect(singleWorld.getSnapshot().currentLevelId).toBe("N16");
+    expect(singleWorld.getSnapshot().levels.N16.unlocked).toBe(true);
+    expect(singleWorld.getSnapshot().levels.N01.unlocked).toBe(false);
+    expect(singleWorld.getMaxPossibleStars()).toBe(12);
+
+    const nonConsecutive = new GameSessionController("es");
+    nonConsecutive.startNewSession(
+      { firstName: "Armando", lastName: "Bronca", group: "1º DAW" },
+      ["M1", "M3"],
+    );
+    expect(nonConsecutive.getMaxPossibleStars()).toBe(33);
+    expect(nonConsecutive.getSnapshot().currentLevelId).toBe("N01");
+    for (const id of ["N01", "N02", "N03", "N04", "N05", "N06"] as const) {
+      nonConsecutive.recordAttempt(id, 3);
+    }
+    const bridge = nonConsecutive.recordAttempt("N07", 3);
+    expect(bridge.nextLevelId).toBe("N16");
+    expect(bridge.nextWorldId).toBe("M3");
+    expect(bridge.justUnlockedLevelId).toBe("N16");
+    expect(nonConsecutive.getSnapshot().levels.N16.unlocked).toBe(true);
+    expect(nonConsecutive.getSnapshot().levels.N08.unlocked).toBe(false);
+    expect(nonConsecutive.getTotalEarnedStars()).toBe(21);
+  });
 });

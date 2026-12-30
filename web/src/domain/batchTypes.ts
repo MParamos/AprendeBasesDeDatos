@@ -9,13 +9,30 @@ import type { SaveZipErrorCode } from "./zipArchiveCodec";
 
 export type SubmissionWarningCode =
   | "integrity_mismatch"
+  | "snapshot_mismatch"
   | "zero_history_with_progress"
   | "fast_completion"
+  | "fast_concept_completion"
+  | "excessive_retries"
+  | "suspiciously_perfect_sql"
   | "high_paste_ratio"
   | "signature_name_mismatch"
   | "duplicate_zip"
   | "duplicate_sql_history"
   | "duplicate_custom_data";
+
+export interface VerifiedSqliteSnapshot {
+  readonly validSqlite: boolean;
+  readonly tables: readonly string[];
+  readonly totalRows: number;
+  readonly stringSamples: readonly string[];
+  readonly error?: string;
+}
+
+export type SqliteSnapshotInspector = (
+  bytes: Uint8Array,
+  snapshotName: string,
+) => Promise<VerifiedSqliteSnapshot>;
 
 export type SubmissionErrorCode = SaveZipErrorCode | "zip_err_too_large_preflight";
 
@@ -61,6 +78,7 @@ export interface GradedSubmissionOk extends GradedSubmissionBase {
   readonly durationSeconds: number | null;
   readonly totalStars: number;
   readonly maxStars: number;
+  readonly selectedWorlds?: readonly WorldId[];
   readonly starsByWorld: readonly WorldStarsSummary[];
   readonly clearedLevelsCount: number;
   readonly totalLevelsCount: number;

@@ -5,6 +5,7 @@
 import { describe, expect, test } from "bun:test";
 import {
   computeCourseGrade,
+  computeStarsRuleOfThreeGrade,
   evaluateChallengeStars,
   evaluateConceptLevelStars,
   evaluateConceptSubmission,
@@ -118,6 +119,13 @@ describe("starsEvaluator", () => {
     expect(computeCourseGrade(42, 19)).toBe(5);
     expect(computeCourseGrade(84, 38)).toBe(10);
     expect(computeCourseGrade(120, 99)).toBe(10);
+
+    expect(computeStarsRuleOfThreeGrade(0, 21)).toBe(0);
+    expect(computeStarsRuleOfThreeGrade(21, 21)).toBe(10);
+    expect(computeStarsRuleOfThreeGrade(12, 24)).toBe(5);
+    expect(computeStarsRuleOfThreeGrade(33, 33)).toBe(10);
+    expect(computeStarsRuleOfThreeGrade(10, 0)).toBe(0);
+    expect(computeStarsRuleOfThreeGrade(50, 33)).toBe(10);
   });
 
   test("evaluates blind World 1 submissions accurately across 0/1/2/3 stars", () => {

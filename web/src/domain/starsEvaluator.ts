@@ -186,3 +186,16 @@ export function computeCourseGrade(
   const raw = (starsPart + challengePart) * GRADING_WEIGHTS.maxGrade;
   return Math.round(raw * 100) / 100;
 }
+
+/**
+ * Computes the rule-of-three grade (`0.00` to `10.00`) strictly from earned
+ * stars over maximum possible stars in the student's selected worlds.
+ */
+export function computeStarsRuleOfThreeGrade(
+  earnedStars: number,
+  maxPossibleStars: number,
+): number {
+  if (maxPossibleStars <= 0) return 0;
+  const clamped = Math.max(0, Math.min(maxPossibleStars, earnedStars));
+  return Math.round((clamped / maxPossibleStars) * 10 * 100) / 100;
+}

@@ -11,7 +11,14 @@
 
 import { PLACEHOLDER_NAMES } from "../../web/src/i18n/placeholderNames";
 import { WORLD1_LEVELS } from "../../web/src/levels/world1";
-import { assert, completeWorld1Level, runStandaloneSpec, type E2eSpec } from "./helpers";
+import {
+  assert,
+  completeOnboarding,
+  completeWorld1Level,
+  dismissLevelTransition,
+  runStandaloneSpec,
+  type E2eSpec,
+} from "./helpers";
 
 export const phase0ShellMapSpec: E2eSpec = {
   name: "phase0-shell-map",
@@ -75,6 +82,10 @@ export const phase0ShellMapSpec: E2eSpec = {
           (await page.locator("#sessionModalTitle").textContent())?.trim() === "Student identification",
           "EN modal title mismatch",
         );
+        assert(
+          (await page.locator("#integrityNoticeBanner").textContent())?.includes("without using AI"),
+          "EN integrity banner text mismatch",
+        );
         const enFirst = (await page.locator("#studentFirstName").getAttribute("placeholder")) ?? "";
         const enLast = (await page.locator("#studentLastName").getAttribute("placeholder")) ?? "";
         assert(
@@ -87,6 +98,10 @@ export const phase0ShellMapSpec: E2eSpec = {
           (await page.locator("#sessionModalTitle").textContent())?.trim() === "Identification de l'élève",
           "FR modal title mismatch",
         );
+        assert(
+          (await page.locator("#integrityNoticeBanner").textContent())?.includes("sans IA"),
+          "FR integrity banner text mismatch",
+        );
         const frFirst = (await page.locator("#studentFirstName").getAttribute("placeholder")) ?? "";
         const frLast = (await page.locator("#studentLastName").getAttribute("placeholder")) ?? "";
         assert(
@@ -95,6 +110,72 @@ export const phase0ShellMapSpec: E2eSpec = {
         );
 
         await page.click('#sessionModal .flag-btn[data-lang="es"]');
+
+        // 4b. Verify persistent integrity banner, anti-copy CSS, and reactive triggers.
+        const integrityCheck = await page.evaluate(() => {
+          const banner = document.getElementById("integrityNoticeBanner")!;
+          const title = document.getElementById("sessionModalTitle")!;
+          const input = document.getElementById("studentFirstName")!;
+          const copyEv = new Event("copy", { bubbles: true, cancelable: true });
+          title.dispatchEvent(copyEv);
+          const afterCopy = {
+            prevented: copyEv.defaultPrevented,
+            highlighted: banner.classList.contains("is-highlighted"),
+            reason: banner.dataset.alertReason ?? "",
+          };
+          const ctxEv = new MouseEvent("contextmenu", { bubbles: true, cancelable: true });
+          title.dispatchEvent(ctxEv);
+          const afterCtx = {
+            prevented: ctxEv.defaultPrevented,
+            highlighted: banner.classList.contains("is-highlighted"),
+            reason: banner.dataset.alertReason ?? "",
+          };
+          window.dispatchEvent(new KeyboardEvent("keyup", { key: "PrintScreen", bubbles: true }));
+          const afterShot = {
+            highlighted: banner.classList.contains("is-highlighted"),
+            reason: banner.dataset.alertReason ?? "",
+          };
+          window.dispatchEvent(new Event("beforeprint"));
+          const afterPrint = {
+            highlighted: banner.classList.contains("is-highlighted"),
+            reason: banner.dataset.alertReason ?? "",
+          };
+          return {
+            bannerVisible: banner.getBoundingClientRect().height > 0,
+            bannerText: banner.textContent ?? "",
+            hasBodyClass: document.body.classList.contains("anti-copy-enabled"),
+            titleUserSelect: window.getComputedStyle(title).userSelect,
+            inputUserSelect: window.getComputedStyle(input).userSelect,
+            afterCopy,
+            afterCtx,
+            afterShot,
+            afterPrint,
+          };
+        });
+        assert(
+          integrityCheck.bannerVisible &&
+            integrityCheck.bannerText.includes("sin usar IA") &&
+            integrityCheck.bannerText.includes("Miguel") &&
+            integrityCheck.hasBodyClass,
+          `Integrity banner init check failed: ${JSON.stringify(integrityCheck)}`,
+        );
+        assert(
+          integrityCheck.titleUserSelect === "none" && integrityCheck.inputUserSelect === "text",
+          `Anti-copy user-select mismatch: ${JSON.stringify(integrityCheck)}`,
+        );
+        assert(
+          integrityCheck.afterCopy.prevented &&
+            integrityCheck.afterCopy.highlighted &&
+            integrityCheck.afterCopy.reason === "copy" &&
+            integrityCheck.afterCtx.prevented &&
+            integrityCheck.afterCtx.highlighted &&
+            integrityCheck.afterCtx.reason === "copy" &&
+            integrityCheck.afterShot.highlighted &&
+            integrityCheck.afterShot.reason === "screenshot" &&
+            integrityCheck.afterPrint.highlighted &&
+            integrityCheck.afterPrint.reason === "print",
+          `Integrity reactive trigger check failed: ${JSON.stringify(integrityCheck)}`,
+        );
 
         // 5. Verify exact animated gradient link `:hover` rule (rotarColores) with zero layout shift.
         const rightFooter = page.locator("#appFooter .footer-right");
@@ -125,23 +206,51 @@ export const phase0ShellMapSpec: E2eSpec = {
           `Footer link hover mismatch: ${JSON.stringify(hoverStyle)}`,
         );
 
-        // Buttons must NEVER inherit text-clipped transparent hover styles.
-        const helpBtnHover = await page.locator("#helpBtn").evaluate((el) => {
+        // Buttons must NEVER inherit text-clipped transparent hover styles, and #helpBtn is removed.
+        assert(
+          (await page.locator("#helpBtn").count()) === 0,
+          "Removed SQL help button (#helpBtn) must not exist",
+        );
+        const muteBtnHover = await page.locator("#muteAudioBtn").evaluate((el) => {
           el.dispatchEvent(new MouseEvent("mouseenter", { bubbles: true }));
           const s = window.getComputedStyle(el);
           return { animationName: s.animationName, backgroundClip: s.backgroundClip };
         });
         assert(
-          helpBtnHover.animationName !== "rotarColores" && helpBtnHover.backgroundClip !== "text",
-          `Button incorrectly inherited link hover style: ${JSON.stringify(helpBtnHover)}`,
+          muteBtnHover.animationName !== "rotarColores" && muteBtnHover.backgroundClip !== "text",
+          `Button incorrectly inherited link hover style: ${JSON.stringify(muteBtnHover)}`,
         );
 
-        // 6. Start a session with humorous student Esther Colero and verify zero storage usage.
+        // 6. Start a session with humorous student Esther Colero, walk animated onboarding, and verify zero storage usage.
         await page.fill("#studentFirstName", "Esther");
         await page.fill("#studentLastName", "Colero");
         await page.fill("#studentGroup", "1º DAW");
         await page.click("#startNewBtn");
         await page.waitForSelector("#sessionModal", { state: "hidden", timeout: 3000 });
+
+        // Onboarding modal blocks #stageLayout while open and offers Full Experience.
+        await page.waitForSelector("#onboardingModal:not(.is-hidden)", { timeout: 3000 });
+        assert(
+          await page.evaluate(() => document.getElementById("stageLayout")!.inert),
+          "#stageLayout must remain inert while #onboardingModal is open",
+        );
+        await completeOnboarding(page, { clickFullExperience: true });
+        assert(
+          await page.locator("#integrityNoticeBanner").isVisible(),
+          "#integrityNoticeBanner must stay visible during N01",
+        );
+        const markerLabel = ((await page.locator(".map-current-label").first().textContent()) ?? "").trim();
+        assert(
+          markerLabel === "Esther Colero",
+          `Map stickman label must show student full name, got: "${markerLabel}"`,
+        );
+
+        // Verify full world labels ("Mundo 1".."Mundo 5") instead of short codes ("M1".."M5").
+        const worldCodeTexts = await page.locator(".world-tab-code").allTextContents();
+        assert(
+          worldCodeTexts.every((txt) => /Mundo [1-5]/.test(txt) && !/\bM[1-5]\b/.test(txt)),
+          `Expected full localized world names in bar, got: ${JSON.stringify(worldCodeTexts)}`,
+        );
 
         const storageCounts = await page.evaluate(() => ({
           local: window.localStorage.length,
@@ -181,6 +290,18 @@ export const phase0ShellMapSpec: E2eSpec = {
         assert(earnedStarsCount === 2, `Expected 2 animated stars earned, got ${earnedStarsCount}`);
         await page.click("[data-celebration-next]");
         await page.waitForSelector("#levelCelebrationModal", { state: "hidden", timeout: 3000 });
+        await page.waitForSelector("#levelTransitionOverlay:not(.is-hidden) [data-transition-save-reminder]", {
+          timeout: 4000,
+        });
+        const [transitionDownload] = await Promise.all([
+          page.waitForEvent("download"),
+          page.click("[data-transition-save-zip]"),
+        ]);
+        assert(
+          transitionDownload.suggestedFilename() === "Aprende_BD_Colero_Esther.zip",
+          `Unexpected transition save filename: ${transitionDownload.suggestedFilename()}`,
+        );
+        await dismissLevelTransition(page);
 
         assert(
           (await page.locator("#globalStarsBadge").textContent())?.trim() === "★ 2/84",
@@ -201,6 +322,8 @@ export const phase0ShellMapSpec: E2eSpec = {
         );
         await page.click('[data-popover-launch="improve"]');
         await page.waitForSelector("#mapNodePopover", { state: "hidden", timeout: 3000 });
+        await dismissLevelTransition(page);
+        await page.waitForSelector("#onboardingModal.is-hidden", { state: "attached", timeout: 3000 });
 
         // Complete N01 replay with 3 stars (with bonus) -> verify new record badge and global ★ 3/84.
         await completeWorld1Level(page, WORLD1_LEVELS.N01, { withBonus: true });
@@ -214,6 +337,7 @@ export const phase0ShellMapSpec: E2eSpec = {
           "Expected 3 animated stars earned on replay",
         );
         await page.click("[data-celebration-next]");
+        await dismissLevelTransition(page);
         assert(
           (await page.locator("#globalStarsBadge").textContent())?.trim() === "★ 3/84",
           "Global star counter should update to ★ 3/84 after improving N01",
@@ -229,16 +353,13 @@ export const phase0ShellMapSpec: E2eSpec = {
         await page.click("#fullMapModal [data-close-full-map]");
         await page.waitForSelector("#fullMapModal", { state: "hidden", timeout: 3000 });
 
-        // 11. Mobile Quick Help modal viewport checks (360x640 and 360x480).
+        // 11. Mobile panoramic map modal viewport checks (360x640 and 360x480).
         await page.setViewportSize({ width: 360, height: 640 });
-        await page.click("#helpBtn");
-        await page.waitForSelector("#helpModal:not(.is-hidden)", { timeout: 3000 });
+        await page.click("#expandMapBtn");
+        await page.waitForSelector("#fullMapModal:not(.is-hidden)", { timeout: 3000 });
         const mobileMetrics = await page.evaluate(() => {
-          const card = document.querySelector<HTMLElement>("#helpModal .modal-card")!.getBoundingClientRect();
-          const body = document.querySelector<HTMLElement>("#helpModal .modal-body")!;
-          const closeBtn = document
-            .querySelector<HTMLElement>("#helpModal .modal-actions [data-close-help]")!
-            .getBoundingClientRect();
+          const card = document.querySelector<HTMLElement>("#fullMapModal .modal-card")!.getBoundingClientRect();
+          const body = document.querySelector<HTMLElement>("#fullMapModal .modal-body")!;
           return {
             vw: window.innerWidth,
             vh: window.innerHeight,
@@ -246,7 +367,6 @@ export const phase0ShellMapSpec: E2eSpec = {
             cardBottom: card.bottom,
             cardLeft: card.left,
             cardRight: card.right,
-            closeBottom: closeBtn.bottom,
             overflowY: window.getComputedStyle(body).overflowY,
           };
         });
@@ -255,35 +375,27 @@ export const phase0ShellMapSpec: E2eSpec = {
             mobileMetrics.cardBottom <= mobileMetrics.vh + 1 &&
             mobileMetrics.cardLeft >= 0 &&
             mobileMetrics.cardRight <= mobileMetrics.vw + 1 &&
-            mobileMetrics.closeBottom <= mobileMetrics.vh + 1 &&
             (mobileMetrics.overflowY === "auto" || mobileMetrics.overflowY === "scroll"),
-          `Mobile help modal layout failed at 360x640: ${JSON.stringify(mobileMetrics)}`,
+          `Mobile full map modal layout failed at 360x640: ${JSON.stringify(mobileMetrics)}`,
         );
 
         await page.setViewportSize({ width: 360, height: 480 });
         const shortMetrics = await page.evaluate(() => {
-          const body = document.querySelector<HTMLElement>("#helpModal .modal-body")!;
-          const closeRect = document
-            .querySelector<HTMLElement>("#helpModal .modal-actions [data-close-help]")!
-            .getBoundingClientRect();
+          const body = document.querySelector<HTMLElement>("#fullMapModal .modal-body")!;
           body.scrollTop = 100;
           return {
-            vh: window.innerHeight,
             scrollHeight: body.scrollHeight,
             clientHeight: body.clientHeight,
             scrollTop: body.scrollTop,
-            closeBottom: closeRect.bottom,
           };
         });
         assert(
-          shortMetrics.scrollHeight > shortMetrics.clientHeight &&
-            shortMetrics.scrollTop > 0 &&
-            shortMetrics.closeBottom <= shortMetrics.vh + 1,
-          `Mobile help modal scroll failed at 360x480: ${JSON.stringify(shortMetrics)}`,
+          shortMetrics.scrollHeight > shortMetrics.clientHeight && shortMetrics.scrollTop > 0,
+          `Mobile full map modal scroll failed at 360x480: ${JSON.stringify(shortMetrics)}`,
         );
 
-        await page.click("#helpModal .modal-actions [data-close-help]");
-        await page.waitForSelector("#helpModal", { state: "hidden", timeout: 3000 });
+        await page.click("#fullMapModal [data-close-full-map]");
+        await page.waitForSelector("#fullMapModal", { state: "hidden", timeout: 3000 });
 
         // 12. Verify vendored sql.js WASM boots cleanly under strict CSP and evaluates SQL.
         const wasmCheck = await page.evaluate(async () => {

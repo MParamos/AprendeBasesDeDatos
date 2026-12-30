@@ -11,7 +11,11 @@ import {
   zipSync,
   type Zippable,
 } from "fflate";
-import { LEVELS, WORLDS } from "../../../shared/curriculumManifest";
+import {
+  LEVELS,
+  WORLDS,
+  normalizeSelectedWorlds,
+} from "../../../shared/curriculumManifest";
 import { formatDeliveryReport, formatSqlHistoryLog } from "./reportFormatter";
 import { buildSaveZipFilename } from "./studentIdentity";
 import type {
@@ -21,6 +25,7 @@ import type {
   ParsedSaveZip,
   ResumedSessionSpan,
   SavedDbStateJson,
+  SessionPinAuth,
   SessionTelemetry,
   StudentProfile,
   SupportedLang,
@@ -356,6 +361,16 @@ export function isValidSavedDbStateJson(raw: unknown): raw is SavedDbStateJson {
   if (typeof raw.student.lastName !== "string" || raw.student.lastName.trim().length === 0) return false;
   if (typeof raw.student.group !== "string") return false;
 
+  if (raw.pinAuth !== undefined) {
+    if (!isPlainRecord(raw.pinAuth)) return false;
+    if (typeof raw.pinAuth.pinSalt !== "string" || !/^[0-9a-f]{16,64}$/.test(raw.pinAuth.pinSalt)) {
+      return false;
+    }
+    if (typeof raw.pinAuth.pinHash !== "string" || !SHA256_HEX_RE.test(raw.pinAuth.pinHash)) {
+      return false;
+    }
+  }
+
   if (typeof raw.sessionStartedAtIso !== "string" || typeof raw.savedAtIso !== "string") return false;
   if (!Array.isArray(raw.resumedSessions)) return false;
   for (const span of raw.resumedSessions) {
@@ -366,6 +381,15 @@ export function isValidSavedDbStateJson(raw: unknown): raw is SavedDbStateJson {
 
   if (typeof raw.currentWorldId !== "string" || !VALID_WORLD_IDS.has(raw.currentWorldId)) return false;
   if (typeof raw.currentLevelId !== "string" || !VALID_LEVEL_IDS.has(raw.currentLevelId)) return false;
+
+  if (raw.selectedWorlds !== undefined) {
+    if (!Array.isArray(raw.selectedWorlds) || raw.selectedWorlds.length === 0) return false;
+    const seenWorlds = new Set<string>();
+    for (const w of raw.selectedWorlds) {
+      if (typeof w !== "string" || !VALID_WORLD_IDS.has(w) || seenWorlds.has(w)) return false;
+      seenWorlds.add(w);
+    }
+  }
 
   if (!isPlainRecord(raw.worldChains)) return false;
   for (const world of WORLDS) {
@@ -413,6 +437,7 @@ export function isValidSavedDbStateJson(raw: unknown): raw is SavedDbStateJson {
 
 export interface BuildSaveZipParams {
   readonly student: StudentProfile;
+  readonly pinAuth?: SessionPinAuth;
   readonly lang: SupportedLang;
   readonly filePrefix?: string;
   readonly sessionStartedAtIso: string;
@@ -420,6 +445,7 @@ export interface BuildSaveZipParams {
   readonly resumedSessions: readonly ResumedSessionSpan[];
   readonly currentWorldId: WorldId;
   readonly currentLevelId: LevelId;
+  readonly selectedWorlds?: readonly WorldId[];
   readonly worldChains: Readonly<Record<WorldId, WorldChainRef>>;
   readonly levels: Readonly<Record<LevelId, LevelProgressState>>;
   readonly telemetry: SessionTelemetry;
@@ -445,6 +471,8 @@ export async function buildSaveZip(params: BuildSaveZipParams): Promise<BuiltSav
   const sqlLogText = formatSqlHistoryLog(params.levels);
   const sqlLogBytes = encoder.encode(sqlLogText);
 
+  const normalizedWorlds = normalizeSelectedWorlds(params.selectedWorlds);
+
   const reportText = formatDeliveryReport({
     student: params.student,
     lang: params.lang,
@@ -453,6 +481,7 @@ export async function buildSaveZip(params: BuildSaveZipParams): Promise<BuiltSav
     resumedSessions: params.resumedSessions,
     levels: params.levels,
     telemetry: params.telemetry,
+    selectedWorlds: normalizedWorlds,
   });
 
   const cleanSnapshots = Object.create(null) as Record<string, Uint8Array>;
@@ -472,11 +501,13 @@ export async function buildSaveZip(params: BuildSaveZipParams): Promise<BuiltSav
     app: "Aprende Bases de Datos",
     lang: params.lang,
     student: params.student,
+    ...(params.pinAuth ? { pinAuth: params.pinAuth } : {}),
     sessionStartedAtIso: params.sessionStartedAtIso,
     savedAtIso: params.savedAtIso,
     resumedSessions: params.resumedSessions,
     currentWorldId: params.currentWorldId,
     currentLevelId: params.currentLevelId,
+    selectedWorlds: normalizedWorlds,
     worldChains: params.worldChains,
     levels: params.levels,
     telemetry: params.telemetry,

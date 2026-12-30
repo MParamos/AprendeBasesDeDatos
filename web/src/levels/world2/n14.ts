@@ -166,7 +166,4 @@ export const levelN14: SqlLevelDefinition = {
       fr: "Combo Bonus : `SELECT titulo, precio FROM videojuegos WHERE precio >= 20 AND anio >= 1990 ORDER BY precio DESC LIMIT 3;`.",
     },
   ],
-  referenceSolutionSql: `SELECT titulo, genero FROM videojuegos WHERE titulo LIKE '%Super%';
-SELECT titulo, anio FROM videojuegos WHERE anio BETWEEN 1990 AND 1997;
-SELECT titulo, precio FROM videojuegos WHERE precio >= 15 AND anio >= 1990 ORDER BY precio DESC LIMIT 3;`,
 };

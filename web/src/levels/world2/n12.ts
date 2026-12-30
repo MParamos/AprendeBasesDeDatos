@@ -115,6 +115,4 @@ export const levelN12: SqlLevelDefinition = {
       fr: "Pour le Bonus supprimez une ligne précise selon l'année ou le prix (ex. `WHERE anio = 1991`).",
     },
   ],
-  referenceSolutionSql: `SELECT * FROM videojuegos WHERE id = 4;
-DELETE FROM videojuegos WHERE id = 4;`,
 };

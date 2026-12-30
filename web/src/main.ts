@@ -14,22 +14,39 @@ import { getSqlLevel, isSqlLevelId } from "./levels/sqlLevelsRegistry";
 import { isWorld1LevelId } from "./levels/world1";
 import type { World1LevelId } from "./levels/world1/types";
 import { GameSessionController } from "./session/gameSessionController";
+import {
+  clearLocalRecoveryVault,
+  deriveRecoveryKey,
+  saveLocalRecoveryVault,
+  uint8ArrayToBase64,
+  type LocalRecoveryPayload,
+  type RecoveryVaultSessionKey,
+  type SerializedSqlInProgress,
+} from "./session/localRecoveryVault";
 import { mountFooter } from "./ui/footer";
-import { mountHelpModal } from "./ui/helpModal";
 import { escapeHtml } from "./ui/html";
+import { mountIdleLockModal } from "./ui/idleLockModal";
+import { mountIntegrityNoticeGuard } from "./ui/integrityNoticeGuard";
 import { mountLevelCelebrationModal } from "./ui/levelCelebrationModal";
 import { mountLevelTransitionOverlay } from "./ui/levelTransitionOverlay";
 import { mountMarioPathMap } from "./ui/marioPathMap";
+import { mountMultiTabGuard } from "./ui/multiTabGuard";
+import { mountOnboardingModal } from "./ui/onboardingModal";
 import { mountSessionModal } from "./ui/sessionModal";
 import {
   createInitialSqlWorkspaceState,
   renderSqlWorkspace,
+  restoreSqlWorkspaceFromRecovery,
+  serializeSqlWorkspaceState,
   type SqlWorkspaceState,
 } from "./ui/sqlWorkspace";
 import { mountTopBar } from "./ui/topBar";
 import {
   createInitialWorld1State,
+  deserializeWorld1State,
   renderWorld1Screen,
+  resetWorld1AnswersForRetry,
+  serializeWorld1State,
   type World1ScreenState,
 } from "./ui/world1Screen";
 import { mountWorldMapBar } from "./ui/worldMapBar";
@@ -50,14 +67,18 @@ function triggerZipDownload(filename: string, zipBytes: Uint8Array): void {
 
 function bootstrap(): void {
   const headerEl = document.getElementById("appHeader")!;
+  const integrityBannerEl = document.getElementById("integrityNoticeBanner")!;
   const footerEl = document.getElementById("appFooter")!;
   const mainStageEl = document.getElementById("mainStage")!;
   const worldMapBarEl = document.getElementById("worldMapBar")!;
   const marioMapStripEl = document.getElementById("marioMapStrip")!;
   const levelWorkspaceEl = document.getElementById("levelWorkspace")!;
   const modalsRootEl = document.getElementById("modalsRoot")!;
+  const stageLayoutEl = document.getElementById("stageLayout")!;
 
   const i18n = new I18nStore();
+  mountIntegrityNoticeGuard(integrityBannerEl, i18n);
+  const multiTabGuard = mountMultiTabGuard(stageLayoutEl, i18n);
   const session = new GameSessionController(i18n.getLang());
   session.attachBeforeUnloadGuard();
 
@@ -69,6 +90,79 @@ function bootstrap(): void {
   let openingSqlKey = "";
   let sqlNonceCounter = 0;
   let pendingUnlockAnimationLevelId: LevelId | null = null;
+  let activeVaultKey: RecoveryVaultSessionKey | null = null;
+  let vaultSaveTimer: number | null = null;
+  let pendingRecoveredSql: SerializedSqlInProgress | null = null;
+
+  const buildRecoveryPayloadNow = (): LocalRecoveryPayload | null => {
+    const snap = session.getSnapshot();
+    if (!snap.student || !snap.pinAuth || !snap.sessionStartedAtIso) return null;
+    const rawSnapshots = session.getSnapshotManager().exportAllSnapshots();
+    const snapshotsBase64: Record<string, string> = {};
+    for (const [name, bytes] of Object.entries(rawSnapshots)) {
+      snapshotsBase64[name] = uint8ArrayToBase64(bytes);
+    }
+    return {
+      version: 1,
+      savedAtIso: new Date().toISOString(),
+      session: {
+        student: snap.student,
+        pinAuth: snap.pinAuth,
+        lang: snap.lang,
+        sessionStartedAtIso: snap.sessionStartedAtIso,
+        resumedSessions: snap.resumedSessions,
+        currentWorldId: snap.currentWorldId,
+        currentLevelId: snap.currentLevelId,
+        selectedMapWorldId: snap.selectedMapWorldId,
+        selectedWorlds: snap.selectedWorlds,
+        activeAttemptMode: snap.activeAttemptMode,
+        levels: snap.levels,
+        telemetry: snap.telemetry,
+        audioMuted: snap.audioMuted,
+      },
+      snapshotsBase64,
+      draftSqlByLevel: session.exportAllDraftSql(),
+      activeWorld1:
+        activeWorld1State && activeWorld1State.levelId === snap.currentLevelId
+          ? serializeWorld1State(activeWorld1State)
+          : null,
+      activeSql:
+        activeSqlState && activeSqlState.levelId === snap.currentLevelId
+          ? serializeSqlWorkspaceState(activeSqlState)
+          : null,
+    };
+  };
+
+  const flushVaultSaveNow = async (): Promise<void> => {
+    if (vaultSaveTimer !== null) {
+      window.clearTimeout(vaultSaveTimer);
+      vaultSaveTimer = null;
+    }
+    if (!activeVaultKey) return;
+    const payload = buildRecoveryPayloadNow();
+    if (!payload) return;
+    await saveLocalRecoveryVault(payload, activeVaultKey);
+  };
+
+  const scheduleVaultSave = () => {
+    if (!activeVaultKey) return;
+    if (vaultSaveTimer !== null) {
+      window.clearTimeout(vaultSaveTimer);
+    }
+    vaultSaveTimer = window.setTimeout(() => {
+      vaultSaveTimer = null;
+      void flushVaultSaveNow();
+    }, 150);
+  };
+
+  window.addEventListener("pagehide", () => {
+    void flushVaultSaveNow();
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") {
+      void flushVaultSaveNow();
+    }
+  });
 
   const resetWorld1StateFor = (levelId: World1LevelId, nonce: string) => {
     activeWorld1State = createInitialWorld1State(levelId);
@@ -81,14 +175,28 @@ function bootstrap(): void {
     openingSqlKey = "";
   };
 
-  const helpModal = mountHelpModal(modalsRootEl, i18n);
+  const handleSaveZip = async (): Promise<boolean> => {
+    try {
+      const built = await session.exportSaveArchive(i18n.t("zip_filename_prefix"));
+      triggerZipDownload(built.filename, built.zipBytes);
+      topBar.showToast("toast_save_success", { filename: built.filename });
+      void flushVaultSaveNow();
+      return true;
+    } catch {
+      topBar.showToast("toast_save_error");
+      return false;
+    }
+  };
+
   const levelTransition = mountLevelTransitionOverlay(modalsRootEl, i18n, {
     isAudioMuted: () => session.getSnapshot().audioMuted,
+    onSaveZip: handleSaveZip,
   });
   let marioMap: ReturnType<typeof mountMarioPathMap>;
 
   const navigateToLevel = (targetLevelId: LevelId, mode: AttemptMode) => {
     const fromLevelId = session.getSnapshot().currentLevelId;
+    pendingRecoveredSql = null;
     if (isWorld1LevelId(targetLevelId)) {
       resetWorld1StateFor(targetLevelId, `${mode}-${Date.now()}`);
     } else if (isSqlLevelId(targetLevelId)) {
@@ -105,23 +213,12 @@ function bootstrap(): void {
     }
   };
 
-  const handleSaveZip = async () => {
-    try {
-      const built = await session.exportSaveArchive(i18n.t("zip_filename_prefix"));
-      triggerZipDownload(built.filename, built.zipBytes);
-      topBar.showToast("toast_save_success", { filename: built.filename });
-    } catch {
-      topBar.showToast("toast_save_error");
-    }
-  };
-
   const topBar = mountTopBar(headerEl, i18n, {
     onToggleMute: () => {
       const muted = session.toggleAudioMuted();
       topBar.showToast(muted ? "toast_audio_muted" : "toast_audio_unmuted");
     },
     onOpenMap: () => marioMap.openFullMap(),
-    onOpenHelp: () => helpModal.openHelp(),
     onSaveZip: () => {
       void handleSaveZip();
     },
@@ -142,7 +239,10 @@ function bootstrap(): void {
       session.selectLevel(levelId, "improve");
     },
     onRetryFailed: () => {
-      // Keep active World 1 state intact (guide already done) so the student can revise selections.
+      if (activeWorld1State) {
+        resetWorld1AnswersForRetry(activeWorld1State);
+        renderAll(session.getSnapshot());
+      }
     },
     onSaveZip: () => {
       void handleSaveZip();
@@ -163,7 +263,7 @@ function bootstrap(): void {
 
   const renderAll = (snapshot: SessionProgressSnapshot) => {
     topBar.setStudent(snapshot.student);
-    topBar.setTotalStars(session.getTotalEarnedStars());
+    topBar.setTotalStars(session.getTotalEarnedStars(), session.getMaxPossibleStars());
     topBar.setAudioMuted(snapshot.audioMuted);
     topBar.setSessionActive(snapshot.student !== null);
     worldMapBar.render(snapshot);
@@ -174,7 +274,10 @@ function bootstrap(): void {
         resetWorld1StateFor(snapshot.currentLevelId, "init");
       }
       renderWorld1Screen(levelWorkspaceEl, snapshot, activeWorld1State!, i18n, {
-        onRerender: () => renderAll(session.getSnapshot()),
+        onRerender: () => {
+          renderAll(session.getSnapshot());
+          void flushVaultSaveNow();
+        },
         onComplete: (payload) => {
           const summary = session.recordAttempt(snapshot.currentLevelId, payload.stars, undefined, {
             hintsUsed: payload.hintsUsed,
@@ -220,12 +323,28 @@ function bootstrap(): void {
             .openLevel(levelId, snapshot.activeAttemptMode, def.seedFn)
             .then((dbSession) => {
               if (!dbSession || activeSqlKey !== desiredKey) return;
-              activeSqlState = createInitialSqlWorkspaceState(
-                def,
-                dbSession,
-                snapshot.activeAttemptMode,
-                session.getDraftSql(levelId),
-              );
+              const recovered =
+                pendingRecoveredSql && pendingRecoveredSql.levelId === levelId
+                  ? pendingRecoveredSql
+                  : null;
+              if (recovered) {
+                pendingRecoveredSql = null;
+                activeSqlState = restoreSqlWorkspaceFromRecovery(
+                  def,
+                  dbSession,
+                  session.getSnapshot(),
+                  snapshotManager,
+                  recovered,
+                  i18n,
+                );
+              } else {
+                activeSqlState = createInitialSqlWorkspaceState(
+                  def,
+                  dbSession,
+                  snapshot.activeAttemptMode,
+                  session.getDraftSql(levelId),
+                );
+              }
               renderAll(session.getSnapshot());
             })
             .catch(() => {
@@ -238,9 +357,15 @@ function bootstrap(): void {
       }
 
       renderSqlWorkspace(levelWorkspaceEl, snapshot, snapshotManager, activeSqlState!, i18n, {
-        onDraftChange: (id, draft) => session.setDraftSql(id, draft),
+        onDraftChange: (id, draft) => {
+          session.setDraftSql(id, draft);
+          scheduleVaultSave();
+        },
         onBranchResetRequested: (id) => session.propagateBranchReset(id),
-        onRerender: () => renderAll(session.getSnapshot()),
+        onRerender: () => {
+          renderAll(session.getSnapshot());
+          void flushVaultSaveNow();
+        },
         onComplete: (payload) => {
           snapshotManager.completeLevel(payload.levelId, payload.mode);
           session.recordSqlTelemetry(payload.telemetryDelta);
@@ -268,23 +393,97 @@ function bootstrap(): void {
     levelWorkspaceEl.innerHTML = `<div class="live-tables-empty">${escapeHtml(snapshot.currentLevelId)}</div>`;
   };
 
-  session.subscribe(renderAll);
+  session.subscribe((snap) => {
+    renderAll(snap);
+    void flushVaultSaveNow();
+  });
   i18n.subscribe((lang) => {
+    multiTabGuard.render();
     session.setLanguage(lang);
     renderAll(session.getSnapshot());
   });
 
-  mountSessionModal(mainStageEl, i18n, (result) => {
+  let sessionModal!: ReturnType<typeof mountSessionModal>;
+
+  const idleLockModal = mountIdleLockModal(modalsRootEl, stageLayoutEl, i18n, {
+    canLock: () => Boolean(session.getSnapshot().student && session.getSnapshot().pinAuth),
+    onBeforeLock: () => {
+      void flushVaultSaveNow();
+    },
+    onVerifyPin: (rawPin) => session.verifyPin(rawPin),
+    onDiscardAndReset: async () => {
+      if (vaultSaveTimer !== null) {
+        window.clearTimeout(vaultSaveTimer);
+        vaultSaveTimer = null;
+      }
+      activeVaultKey = null;
+      activeWorld1State = null;
+      activeWorld1Key = "";
+      activeSqlState = null;
+      activeSqlKey = "";
+      openingSqlKey = "";
+      pendingRecoveredSql = null;
+      pendingUnlockAnimationLevelId = null;
+      levelTransition.close();
+      celebrationModal.close();
+      await clearLocalRecoveryVault();
+      session.resetToEmpty();
+      sessionModal.open();
+    },
+  });
+
+  const onboardingModal = mountOnboardingModal(mainStageEl, i18n, (result) => {
+    activeVaultKey = result.vaultKey;
+    pendingRecoveredSql = null;
+    session.startNewSession(result.student, result.selectedWorlds, result.pinAuth);
+    idleLockModal.resetTimer();
+  });
+
+  sessionModal = mountSessionModal(mainStageEl, i18n, (result) => {
     activeSqlState = null;
     activeSqlKey = "";
     openingSqlKey = "";
+    activeWorld1State = null;
+    activeWorld1Key = "";
+    pendingRecoveredSql = null;
     pendingUnlockAnimationLevelId = null;
     levelTransition.close();
     if (result.mode === "new") {
-      session.startNewSession(result.student);
-    } else {
-      session.resumeFromParsedZip(result.saved);
+      onboardingModal.open(result.student);
+      return;
     }
+    onboardingModal.close();
+    if (result.mode === "resume") {
+      activeVaultKey = null;
+      session.resumeFromParsedZip(result.saved);
+      idleLockModal.resetTimer();
+      void (async () => {
+        if (result.saved.state.pinAuth && result.pin) {
+          activeVaultKey = await deriveRecoveryKey(result.saved.state.student, result.pin);
+          void flushVaultSaveNow();
+        } else {
+          await clearLocalRecoveryVault();
+        }
+      })();
+      return;
+    }
+    // mode === "recover"
+    activeVaultKey = result.vaultKey;
+    if (result.payload.activeWorld1) {
+      const restoredW1 = deserializeWorld1State(result.payload.activeWorld1);
+      if (restoredW1 && restoredW1.levelId === result.payload.session.currentLevelId) {
+        activeWorld1State = restoredW1;
+        activeWorld1Key = `${restoredW1.levelId}:recover-${Date.now()}`;
+      }
+    }
+    if (result.payload.activeSql) {
+      pendingRecoveredSql = result.payload.activeSql;
+    }
+    if (i18n.getLang() !== result.payload.session.lang) {
+      i18n.setLang(result.payload.session.lang, true);
+    }
+    session.restoreFromLocalRecovery(result.payload);
+    idleLockModal.resetTimer();
   });
 
   i18n.applyToDocument(false);

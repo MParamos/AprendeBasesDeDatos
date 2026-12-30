@@ -55,7 +55,7 @@
           Plataforma educativa 100 % estática ejecutada en el navegador para dominar <strong>bases de datos relacionales y SQL desde cero absoluto</strong>, impulsada por <strong>SQLite 3 real en WebAssembly (<code>sql.js</code>)</strong> y acompañada de un corrector docente local sin subidas (<code>/corrector</code>).
         </p>
         <div class="badge-row">
-          <span class="badge">100 % RAM del navegador (SQLite WASM)</span>
+          <span class="badge">SQLite WASM local · Cifrado IndexedDB</span>
           <span class="badge badge-cyan">Cero datos en servidor</span>
           <span class="badge">5 Mundos · 28 pantallas · 84 ★</span>
           <span class="badge badge-cyan">Trilingüe: ES · EN · FR</span>
@@ -63,7 +63,7 @@
         </div>
         <div class="card-grid">
           <div class="card"><h3>SQLite real sin instalar nada</h3><p><code>sql.js@1.17.0</code> local (sin CDN) ejecuta SQLite 3 en memoria con <code>PRAGMA foreign_keys = ON</code> activo en cada sesión y restauración.</p></div>
-          <div class="card"><h3>Privacidad total de aula</h3><p>Cero backend, cero cuentas, cero cookies de rastreo y cero <code>localStorage</code>/<code>sessionStorage</code>/<code>IndexedDB</code>. Todo viaja en un <code>.zip</code> firmado.</p></div>
+          <div class="card"><h3>Privacidad de aula con recuperación cifrada</h3><p>Cero backend, cero cuentas y cero cookies de rastreo. La recuperación temporal ante accidentes se cifra en <code>IndexedDB</code> con identidad y PIN único (sin auto-reanudación; bloqueo a los 5 min). La única garantía persistente es el <code>.zip</code> firmado.</p></div>
           <div class="card"><h3>Recorrido gamificado de 5 Mundos</h3><p>Infografías paso a paso (incluidas Reglas de Codd R0–R12), diffs de tablas en vivo, banners ACID, 5 visualizadores SQL y 4 retos autónomos (38 hitos).</p></div>
           <div class="card"><h3>Corrector local (<code>/corrector</code>)</h3><p>Arrastra los <code>.zip</code> de toda la clase para verificar SHA-256, 8 alertas forenses, historiales <code>Intento 1..N</code> y exportar CSV/TSV seguro OWASP.</p></div>
         </div>

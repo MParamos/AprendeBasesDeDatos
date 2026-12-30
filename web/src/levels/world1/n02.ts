@@ -139,16 +139,11 @@ export const N02_LEVEL: World1LevelDefinition = {
         fr: "Deux élèves demandent le dernier exemplaire d'un livre au même instant.",
       },
       options: DBMS_OPTIONS,
-      correctOptionId: "lock_queue",
+      answerHash: "044fe822ef40ee5b1a7166db55ab23e68ec318dd5892c995cb71b00631ed85d2",
       hint: {
         es: "Hay que atender una petición detrás de otra para no prestarlo dos veces.",
         en: "Process one request before the other so the book is not loaned twice.",
         fr: "Traitez une demande après l'autre pour éviter un double prêt.",
-      },
-      explanation: {
-        es: "El control de concurrencia encola/bloquea la segunda petición hasta terminar la primera.",
-        en: "Concurrency control queues or locks the second request until the first finishes.",
-        fr: "Le contrôle de concurrence verrouille la seconde requête le temps de la première.",
       },
     },
     {
@@ -159,16 +154,11 @@ export const N02_LEVEL: World1LevelDefinition = {
         fr: "Un compte invité en lecture seule tente d'exécuter DROP TABLE factures.",
       },
       options: DBMS_OPTIONS,
-      correctOptionId: "reject_perm",
+      answerHash: "4ee520195701f56ccbab910ccc5a45ca7c509968ded410e41a20cc802887a56d",
       hint: {
         es: "El problema no es el formato de los datos, sino quién lo intenta.",
         en: "The issue is not data format—it is who is attempting the action.",
         fr: "Le problème ne vient pas du format, mais des droits de l'utilisateur.",
-      },
-      explanation: {
-        es: "La capa de seguridad bloquea operaciones destructivas sin privilegios.",
-        en: "The security layer blocks destructive statements lacking privileges.",
-        fr: "La couche de sécurité bloque les opérations sans privilèges suffisants.",
       },
     },
     {
@@ -179,16 +169,11 @@ export const N02_LEVEL: World1LevelDefinition = {
         fr: "Un formulaire envoie âge = -5 pour un nouveau membre.",
       },
       options: DBMS_OPTIONS,
-      correctOptionId: "reject_integrity",
+      answerHash: "dd0ebce7d5d9b0fdd53997d3c22be204be1faf4b59aeca749f5b00515635f413",
       hint: {
         es: "Una edad negativa viola la validez lógica de los datos.",
         en: "A negative age breaks the logical validity of the record.",
         fr: "Un âge négatif enfreint la validité logique des données.",
-      },
-      explanation: {
-        es: "El SGBD rechaza valores que incumplen reglas de integridad (ej. CHECK edad >= 0).",
-        en: "The DBMS rejects values violating integrity constraints (e.g. CHECK age >= 0).",
-        fr: "Le SGBD rejette les valeurs contraires aux règles d'intégrité.",
       },
     },
     {
@@ -199,16 +184,11 @@ export const N02_LEVEL: World1LevelDefinition = {
         fr: "Une coupure de courant survient en pleine écriture sur le disque.",
       },
       options: DBMS_OPTIONS,
-      correctOptionId: "recover",
+      answerHash: "080c97aff5c97ba4a1afcf1f150fac95cbc401fbc99a6271169843007db778e8",
       hint: {
         es: "Hay que volver al último estado íntegro guardado.",
         en: "You must revert to the last consistent state on record.",
         fr: "Il faut revenir au dernier état cohérent sauvegardé.",
-      },
-      explanation: {
-        es: "El módulo de recuperación restaura los datos desde el diario/copia de seguridad.",
-        en: "The recovery module restores data from the journal or backup.",
-        fr: "Le module de reprise restaure les données depuis le journal ou la sauvegarde.",
       },
     },
     {
@@ -219,16 +199,11 @@ export const N02_LEVEL: World1LevelDefinition = {
         fr: "Une bibliothécaire autorisée consulte la liste des livres disponibles.",
       },
       options: DBMS_OPTIONS,
-      correctOptionId: "approve",
+      answerHash: "17b81553ab98182ddd84da6024fe7cc75f694e262ccba05a6ab828740e28163c",
       hint: {
         es: "Tiene permisos y no modifica ni invalida ningún dato.",
         en: "She is authorized and does not alter or invalidate any data.",
         fr: "Elle est autorisée et ne modifie aucune donnée.",
-      },
-      explanation: {
-        es: "Es una consulta válida de solo lectura: se ejecuta y devuelve resultados.",
-        en: "A valid authorized read query is approved immediately.",
-        fr: "Une lecture valide et autorisée est immédiatement approuvée.",
       },
     },
     {
@@ -239,16 +214,11 @@ export const N02_LEVEL: World1LevelDefinition = {
         fr: "Un script tente d'insérer un deuxième élève avec un identifiant primaire déjà utilisé.",
       },
       options: DBMS_OPTIONS,
-      correctOptionId: "reject_integrity",
+      answerHash: "9af8f4c1e586e0b8c6ab820ff33b8b02f64b920556715e7674f2c783eae340c2",
       hint: {
         es: "Duplicar la clave primaria rompe la unicidad de las filas.",
         en: "Duplicating a primary key breaks row uniqueness.",
         fr: "Dupliquer une clé primaire brise l'unicité des lignes.",
-      },
-      explanation: {
-        es: "La integridad de entidad prohíbe claves primarias repetidas.",
-        en: "Entity integrity forbids duplicate primary key values.",
-        fr: "L'intégrité d'entité interdit les clés primaires en double.",
       },
     },
     {
@@ -259,16 +229,11 @@ export const N02_LEVEL: World1LevelDefinition = {
         fr: "Un professeur efface par erreur une table et demande l'état d'hier.",
       },
       options: DBMS_OPTIONS,
-      correctOptionId: "recover",
+      answerHash: "14b990d4a3a86b415a54234b9c690f902ca72da2be0f9cb8d304d6cfc5a2a07f",
       hint: {
         es: "Solo una copia de seguridad permite recuperar datos ya perdidos.",
         en: "Only a backup recovery can bring back deleted history.",
         fr: "Seule une sauvegarde permet de retrouver les données supprimées.",
-      },
-      explanation: {
-        es: "El sistema de copias y recuperación permite restaurar puntos anteriores.",
-        en: "Backup and recovery systems restore earlier clean checkpoints.",
-        fr: "Les sauvegardes permettent de restaurer un point antérieur sain.",
       },
     },
     {
@@ -279,16 +244,11 @@ export const N02_LEVEL: World1LevelDefinition = {
         fr: "L'administrateur autorisé met à jour le prix d'un article à 19,99 €.",
       },
       options: DBMS_OPTIONS,
-      correctOptionId: "approve",
+      answerHash: "590e9ea43eeb4a8c9c7fc8f637bb070002764fc4bde5213392f027404ced078a",
       hint: {
         es: "Permisos correctos y precio positivo válido.",
         en: "Valid privileges and a valid positive price.",
         fr: "Droits valides et prix positif conforme.",
-      },
-      explanation: {
-        es: "Cumple seguridad e integridad, por lo que el SGBD aprueba el cambio.",
-        en: "Security and integrity checks both pass, so the DBMS approves it.",
-        fr: "Sécurité et intégrité sont respectées : le SGBD approuve la modification.",
       },
     },
   ],
@@ -314,16 +274,11 @@ export const N02_LEVEL: World1LevelDefinition = {
         { id: "true", label: { es: "Verdadero (describe el SGBD)", en: "True (describes the DBMS)", fr: "Vrai (décrit le SGBD)" } },
         { id: "false", label: { es: "Falso (eso es un dato)", en: "False (that is raw data)", fr: "Faux (c'est une donnée)" } },
       ],
-      correctOptionId: "true",
+      answerHash: "3957be070cb70d07f3dcc1f9cdd8a26f980576189675284d4132a7cdeaedcb96",
       hint: {
         es: "PostgreSQL es software gestor, no los registros en sí.",
         en: "PostgreSQL is management software, not the records themselves.",
         fr: "PostgreSQL est un logiciel de gestion, pas les lignes elles-mêmes.",
-      },
-      explanation: {
-        es: "Correcto: el motor/software es el SGBD.",
-        en: "Correct: the engine software is the DBMS.",
-        fr: "Exact : le logiciel moteur est bien le SGBD.",
       },
     },
     {
@@ -337,16 +292,11 @@ export const N02_LEVEL: World1LevelDefinition = {
         { id: "false", label: { es: "Falso (es solo un dato aislado)", en: "False (just a single datum)", fr: "Faux (c'est une donnée isolée)" } },
         { id: "true", label: { es: "Verdadero", en: "True", fr: "Vrai" } },
       ],
-      correctOptionId: "false",
+      answerHash: "0cb762c962474f5c7c19a2168acd80e76d9531985afc6c9bea0b6fcceb794b79",
       hint: {
         es: "Falta estructura, colección y relaciones.",
         en: "It lacks structure, collection, and relationships.",
         fr: "Il manque la structure, la collection et les relations.",
-      },
-      explanation: {
-        es: "Un valor aislado es únicamente un dato; una BD agrupa datos estructurados.",
-        en: "An isolated value is only a datum; a DB holds structured collections.",
-        fr: "Une valeur isolée n'est qu'une donnée ; une base regroupe des données structurées.",
       },
     },
     {
@@ -360,16 +310,11 @@ export const N02_LEVEL: World1LevelDefinition = {
         { id: "true", label: { es: "Verdadero", en: "True", fr: "Vrai" } },
         { id: "false", label: { es: "Falso (es un SGBD)", en: "False (that is a DBMS)", fr: "Faux (c'est un SGBD)" } },
       ],
-      correctOptionId: "true",
+      answerHash: "285589ca475054b5bbdb3dbbda112c527da9637233cc5144c66e43f45800fd4e",
       hint: {
         es: "Habla de los datos organizados, no del programa que los ejecuta.",
         en: "It refers to the organized collection, not the software serving it.",
         fr: "On parle des données organisées, pas du logiciel qui les exécute.",
-      },
-      explanation: {
-        es: "Exacto: los datos estructurados forman la BD y el motor es el SGBD.",
-        en: "Exactly: the organized data is the database, served by a DBMS.",
-        fr: "Exactement : les données organisées forment la base, gérée par le SGBD.",
       },
     },
   ],

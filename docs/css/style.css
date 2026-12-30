@@ -583,3 +583,15 @@ tr:last-child td {
     font-size: 25px;
   }
 }
+
+.docs-integrity-banner {
+  margin: 0 0 20px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  background: rgba(251, 191, 36, 0.12);
+  color: #fde68a;
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.45;
+}

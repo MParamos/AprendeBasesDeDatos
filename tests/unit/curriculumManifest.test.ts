@@ -13,10 +13,15 @@ import {
   TOTAL_LEVELS,
   TOTAL_MAX_STARS,
   WORLDS,
+  formatWorldLabel,
   getLevelById,
   getLevelsForWorld,
+  getMaxStarsForWorlds,
   getNextLevelId,
+  getNextLevelIdInSelection,
+  getSelectedLevels,
   getWorldById,
+  normalizeSelectedWorlds,
 } from "../../shared/curriculumManifest";
 
 const LANGS = ["es", "en", "fr"] as const;
@@ -79,5 +84,27 @@ describe("curriculumManifest", () => {
         expect(level.shortDesc[lang].trim().length).toBeGreaterThan(0);
       }
     }
+  });
+
+  test("formats localized full world labels and handles selective itineraries cleanly", () => {
+    expect(formatWorldLabel("M1", "es")).toBe("Mundo 1");
+    expect(formatWorldLabel("M3", "en")).toBe("World 3");
+    expect(formatWorldLabel("M5", "fr")).toBe("Monde 5");
+    for (const world of WORLDS) {
+      for (const lang of LANGS) {
+        expect(formatWorldLabel(world.id, lang)).not.toBe(world.id);
+      }
+    }
+
+    expect(normalizeSelectedWorlds()).toEqual(["M1", "M2", "M3", "M4", "M5"]);
+    expect(normalizeSelectedWorlds([])).toEqual(["M1", "M2", "M3", "M4", "M5"]);
+    expect(normalizeSelectedWorlds(["M5", "M1", "M3", "M1"])).toEqual(["M1", "M3", "M5"]);
+    expect(getMaxStarsForWorlds(["M1", "M3"])).toBe(33);
+    expect(getSelectedLevels(["M1", "M3"]).length).toBe(11);
+    expect(getNextLevelIdInSelection("N07", ["M1", "M3"])).toBe("N16");
+    expect(getNextLevelIdInSelection("N19", ["M1", "M3"])).toBeNull();
+    expect(getNextLevelIdInSelection("N16", ["M4"])).toBeNull();
+    expect(getNextLevelIdInSelection("N22", ["M4"])).toBe("N23");
+    expect(getNextLevelIdInSelection("N23", ["M4"])).toBeNull();
   });
 });

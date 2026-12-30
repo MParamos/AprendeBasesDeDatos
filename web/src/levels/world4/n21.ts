@@ -121,7 +121,4 @@ export const levelN21: SqlLevelDefinition = {
       fr: "Moyenne par carte : `SELECT mapa, ROUND(AVG(puntos), 2) AS moy_pts FROM partidas GROUP BY mapa ORDER BY moy_pts DESC;`.",
     },
   ],
-  referenceSolutionSql: `SELECT equipo, COUNT(*) AS partidas FROM partidas GROUP BY equipo;
-SELECT jugador, SUM(puntos) AS total_puntos FROM partidas GROUP BY jugador ORDER BY total_puntos DESC;
-SELECT mapa, ROUND(AVG(puntos), 2) AS media_puntos FROM partidas GROUP BY mapa ORDER BY media_puntos DESC;`,
 };

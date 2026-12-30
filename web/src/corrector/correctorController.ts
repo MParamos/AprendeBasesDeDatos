@@ -10,6 +10,7 @@ import {
   createOversizedSubmissionError,
   gradeSubmissionZip,
   type GradedSubmission,
+  type SqliteSnapshotInspector,
   type TeacherLabelMap,
 } from "../domain/batchGrader";
 import { MAX_SAVE_ZIP_BYTES } from "../domain/zipArchiveCodec";
@@ -37,6 +38,11 @@ export class CorrectorController {
   private readonly expandedIds = new Set<string>();
   private nextOrder = 1;
   private readonly listeners = new Set<() => void>();
+  private readonly inspectSnapshot?: SqliteSnapshotInspector;
+
+  constructor(options?: { readonly inspectSnapshot?: SqliteSnapshotInspector }) {
+    this.inspectSnapshot = options?.inspectSnapshot;
+  }
 
   subscribe(listener: () => void): () => void {
     this.listeners.add(listener);
@@ -80,7 +86,14 @@ export class CorrectorController {
         continue;
       }
       const bytes = await file.readBytes();
-      newlyGraded.push(await gradeSubmissionZip(file.name, bytes, order));
+      newlyGraded.push(
+        await gradeSubmissionZip(
+          file.name,
+          bytes,
+          order,
+          this.inspectSnapshot ? { inspectSnapshot: this.inspectSnapshot } : undefined,
+        ),
+      );
     }
 
     this.submissions = analyzeBatchForensics([...this.submissions, ...newlyGraded]);

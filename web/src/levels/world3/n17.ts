@@ -166,8 +166,4 @@ export const levelN17: SqlLevelDefinition = {
       fr: "Exécutez `ROLLBACK;` pour récupérer chaque centime instantanément.",
     },
   ],
-  referenceSolutionSql: `SELECT * FROM cuentas;
-BEGIN;
-UPDATE cuentas SET saldo = 0;
-ROLLBACK;`,
 };

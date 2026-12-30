@@ -9,6 +9,7 @@ import { phase3World1Spec } from "./e2e/phase3-world1.e2e";
 import { phase4Worlds2And3Spec } from "./e2e/phase4-worlds2-3.e2e";
 import { phase5Worlds4And5Spec } from "./e2e/phase5-worlds4-5.e2e";
 import { phase6CorrectorSpec } from "./e2e/phase6-corrector.e2e";
+import { phase7RecoveryPinIdleSpec } from "./e2e/phase7-recovery-pin-idle.e2e";
 
 const ALL_SPECS: readonly E2eSpec[] = [
   phase0ShellMapSpec,
@@ -17,6 +18,7 @@ const ALL_SPECS: readonly E2eSpec[] = [
   phase4Worlds2And3Spec,
   phase5Worlds4And5Spec,
   phase6CorrectorSpec,
+  phase7RecoveryPinIdleSpec,
 ];
 
 async function main(): Promise<void> {

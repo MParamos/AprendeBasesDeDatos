@@ -123,7 +123,4 @@ export const levelN25: SqlLevelDefinition = {
       fr: "Bonus triple JOIN : `SELECT s.nombre, l.titulo FROM socios s INNER JOIN prestamos p ON s.id = p.socio_id INNER JOIN libros l ON p.libro_id = l.id;`.",
     },
   ],
-  referenceSolutionSql: `SELECT l.titulo, a.nombre FROM libros l INNER JOIN autores a ON l.autor_id = a.id WHERE a.pais = 'España';
-SELECT COUNT(*) AS total_autores FROM autores;
-SELECT s.nombre, l.titulo FROM socios s INNER JOIN prestamos p ON s.id = p.socio_id INNER JOIN libros l ON p.libro_id = l.id;`,
 };

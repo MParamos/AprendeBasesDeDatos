@@ -17,7 +17,7 @@ import type { Page } from "playwright-core";
 import { LEVELS, WORLDS, type LevelId, type WorldId } from "../../shared/curriculumManifest";
 import { buildSaveZip } from "../../web/src/domain/zipArchiveCodec";
 import type { LevelProgressState, WorldChainRef } from "../../web/src/domain/types";
-import { assert, runStandaloneSpec, type E2eSpec } from "./helpers";
+import { assert, dismissLevelTransition, runStandaloneSpec, type E2eSpec } from "./helpers";
 
 async function runSql(page: Page, sql: string): Promise<void> {
   await page.fill("#sqlEditorInput", sql);
@@ -96,6 +96,7 @@ async function completeCurrentSqlLevel(page: Page, expectNextBtn = true): Promis
   if (expectNextBtn) {
     await page.click("[data-celebration-next]");
     await page.waitForSelector("#levelCelebrationModal", { state: "hidden", timeout: 4000 });
+    await dismissLevelTransition(page);
   }
 }
 
@@ -114,8 +115,24 @@ export const phase4Worlds2And3Spec: E2eSpec = {
         await page.click("#startResumeBtn");
         await page.waitForSelector("#sessionModal", { state: "hidden", timeout: 4000 });
 
-        // Wait for SQLite WASM editor on N08.
+        // Wait for SQLite WASM editor on N08 and confirm no reveal-solution button exists.
         await page.waitForSelector("#sqlEditorInput", { timeout: 10000 });
+        assert(
+          (await page.locator("#sqlRevealBtn").count()) === 0,
+          "SQL levels must never render #sqlRevealBtn",
+        );
+        const editorCopyCheck = await page.locator("#sqlEditorInput").evaluate((el) => {
+          const copyEv = new Event("copy", { bubbles: true, cancelable: true });
+          el.dispatchEvent(copyEv);
+          return {
+            userSelect: window.getComputedStyle(el).userSelect,
+            defaultPrevented: copyEv.defaultPrevented,
+          };
+        });
+        assert(
+          editorCopyCheck.userSelect === "text" && !editorCopyCheck.defaultPrevented,
+          `#sqlEditorInput must keep selection and copy enabled: ${JSON.stringify(editorCopyCheck)}`,
+        );
 
         // N08: CREATE TABLE videojuegos (3★)
         await runSql(
@@ -183,6 +200,7 @@ export const phase4Worlds2And3Spec: E2eSpec = {
         );
         await page.click("[data-celebration-next]");
         await page.waitForSelector("#levelCelebrationModal", { state: "hidden", timeout: 4000 });
+        await dismissLevelTransition(page);
 
         // N12: Preview SELECT ... WHERE, safe DELETE, numeric DELETE bonus (3★)
         await page.waitForSelector("#sqlEditorInput", { timeout: 5000 });
@@ -200,6 +218,7 @@ export const phase4Worlds2And3Spec: E2eSpec = {
           timeout: 4000,
         });
         await page.click('#mapNodePopover [data-popover-launch="improve"]');
+        await dismissLevelTransition(page);
         await page.waitForSelector("#sqlEditorInput", { timeout: 5000 });
         await runSql(
           page,
@@ -234,6 +253,7 @@ export const phase4Worlds2And3Spec: E2eSpec = {
         await page.click('#marioMapStrip [data-level-node="N13"]');
         await page.waitForSelector("#mapNodePopover [data-popover-launch]", { timeout: 4000 });
         await page.click("#mapNodePopover [data-popover-launch]");
+        await dismissLevelTransition(page);
         await page.waitForSelector("#sqlEditorInput", { timeout: 5000 });
         // Toggle Codd R10 intro deck once.
         await page.click('[data-sql-intro-idx="1"]');
@@ -273,6 +293,10 @@ export const phase4Worlds2And3Spec: E2eSpec = {
 
         // N15: Challenge #1 (10/10 milestones!)
         await page.waitForSelector("#sqlEditorInput", { timeout: 5000 });
+        assert(
+          (await page.locator("#sqlRevealBtn").count()) === 0,
+          "Challenge N15 must never render #sqlRevealBtn",
+        );
         await runSql(
           page,
           `CREATE TABLE productos (

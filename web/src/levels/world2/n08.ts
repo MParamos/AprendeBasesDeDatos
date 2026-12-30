@@ -91,12 +91,4 @@ export const levelN08: SqlLevelDefinition = {
       fr: "Pour le Bonus ajoutez `NOT NULL` à `titulo` ou une colonne supplémentaire comme `stock INTEGER DEFAULT 1`.",
     },
   ],
-  referenceSolutionSql: `CREATE TABLE videojuegos (
-  id INTEGER PRIMARY KEY,
-  titulo TEXT NOT NULL,
-  genero TEXT,
-  anio INTEGER,
-  precio REAL,
-  plataforma TEXT
-);`,
 };

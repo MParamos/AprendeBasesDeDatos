@@ -75,7 +75,6 @@ export interface SqlLevelDefinition {
   readonly seedFn?: (session: SqlDatabaseSession) => void;
   readonly missions: readonly SqlMissionDefinition[];
   readonly hints: readonly LocalizedText[];
-  readonly referenceSolutionSql: string;
   readonly starterSql?: string;
 }
 

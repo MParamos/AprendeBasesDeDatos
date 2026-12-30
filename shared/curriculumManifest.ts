@@ -844,3 +844,58 @@ export function getNextLevelId(levelId: LevelId): LevelId | null {
   const next = LEVELS.find((entry) => entry.order === level.order + 1);
   return next ? next.id : null;
 }
+
+export const ALL_WORLD_IDS: readonly WorldId[] = ["M1", "M2", "M3", "M4", "M5"] as const;
+
+const WORLD_LABEL_PREFIX: Readonly<Record<SupportedLang, string>> = {
+  es: "Mundo",
+  en: "World",
+  fr: "Monde",
+};
+
+/** Returns the localized full world label (e.g. `Mundo 1`, `World 1`, `Monde 1`). */
+export function formatWorldLabel(worldId: WorldId, lang: SupportedLang): string {
+  return `${WORLD_LABEL_PREFIX[lang]} ${getWorldById(worldId).order}`;
+}
+
+/**
+ * Deduplicates, filters, and sorts selected worlds by curriculum order.
+ * Defaults to all 5 worlds when omitted or empty.
+ */
+export function normalizeSelectedWorlds(worlds?: readonly WorldId[]): WorldId[] {
+  if (!worlds || worlds.length === 0) return [...ALL_WORLD_IDS];
+  const validSet = new Set<WorldId>();
+  for (const id of worlds) {
+    if (WORLD_MAP.has(id)) validSet.add(id);
+  }
+  if (validSet.size === 0) return [...ALL_WORLD_IDS];
+  return ALL_WORLD_IDS.filter((id) => validSet.has(id));
+}
+
+/** Returns all levels belonging to `selectedWorlds` ordered sequentially. */
+export function getSelectedLevels(selectedWorlds: readonly WorldId[]): LevelManifestEntry[] {
+  const chosenSet = new Set<WorldId>(normalizeSelectedWorlds(selectedWorlds));
+  return LEVELS.filter((level) => chosenSet.has(level.worldId));
+}
+
+/** Computes total maximum achievable stars across `selectedWorlds`. */
+export function getMaxStarsForWorlds(selectedWorlds: readonly WorldId[]): number {
+  return normalizeSelectedWorlds(selectedWorlds).reduce(
+    (sum, worldId) => sum + getWorldById(worldId).maxStars,
+    0,
+  );
+}
+
+/**
+ * Returns the next level ID inside the student's selected itinerary,
+ * cleanly bridging non-consecutive worlds (e.g. `N07 → N16` for `[M1, M3]`).
+ */
+export function getNextLevelIdInSelection(
+  levelId: LevelId,
+  selectedWorlds: readonly WorldId[],
+): LevelId | null {
+  const itinerary = getSelectedLevels(selectedWorlds);
+  const idx = itinerary.findIndex((entry) => entry.id === levelId);
+  if (idx < 0 || idx >= itinerary.length - 1) return null;
+  return itinerary[idx + 1]!.id;
+}

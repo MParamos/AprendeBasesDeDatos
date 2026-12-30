@@ -94,16 +94,11 @@ export const N03_LEVEL: World1LevelDefinition = {
         fr: "Virements bancaires exigeant soldes exacts et transactions strictes",
       },
       options: MODEL_OPTIONS,
-      correctOptionId: "relational",
+      answerHash: "b5c5ac85ecabb2355df79702e69122c661f98ce5552e7d081b537df9a52ffcbe",
       hint: {
         es: "Busca el modelo famoso por sus tablas estrictas y garantías ACID.",
         en: "Pick the model famous for strict schemas and ACID guarantees.",
         fr: "Choisissez le modèle réputé pour son schéma strict et ACID.",
-      },
-      explanation: {
-        es: "Las BD relacionales garantizan consistencia fuerte y transacciones atómicas.",
-        en: "Relational databases guarantee strong consistency and atomic transactions.",
-        fr: "Les bases relationnelles garantissent cohérence forte et transactions atomiques.",
       },
     },
     {
@@ -114,16 +109,11 @@ export const N03_LEVEL: World1LevelDefinition = {
         fr: "Panier de session temporaire / cache accédé en < 1 ms par jeton",
       },
       options: MODEL_OPTIONS,
-      correctOptionId: "kv",
+      answerHash: "bcc78dac72bfbb0067395b95a2a6bd604d2228e591b5047e237c47da48b1ef7d",
       hint: {
         es: "Solo necesitas buscar directamente por una clave única.",
         en: "You only look up values directly by a unique key.",
         fr: "Vous lisez uniquement une valeur grâce à sa clé unique.",
-      },
-      explanation: {
-        es: "Clave-Valor (como Redis) está diseñado para lecturas ultra-rápidas por clave.",
-        en: "Key-Value stores (like Redis) excel at ultra-fast key lookups.",
-        fr: "Les bases clé-valeur (comme Redis) sont conçues pour cet accès instantané.",
       },
     },
     {
@@ -134,16 +124,11 @@ export const N03_LEVEL: World1LevelDefinition = {
         fr: "Recommandations « amis des amis de vos amis »",
       },
       options: MODEL_OPTIONS,
-      correctOptionId: "graph",
+      answerHash: "d7895c2110f39cc2486f837d26ca4b2f52968180482a5bbc5f434f3868ff7b6e",
       hint: {
         es: "Las conexiones entre nodos son la protagonista principal.",
         en: "Multi-hop connections between entities take center stage.",
         fr: "Les liens profonds entre nœuds sont au cœur de la requête.",
-      },
-      explanation: {
-        es: "Las bases de grafos recorren aristas de varios saltos con gran rapidez.",
-        en: "Graph databases traverse multi-hop relationships effortlessly.",
-        fr: "Les bases orientées graphes parcourent efficacement les connexions multiples.",
       },
     },
     {
@@ -154,16 +139,11 @@ export const N03_LEVEL: World1LevelDefinition = {
         fr: "Catalogue hétérogène (chaussures avec pointure, PC avec RAM et GPU)",
       },
       options: MODEL_OPTIONS,
-      correctOptionId: "document",
+      answerHash: "1a069ff70f5d9e8f04e188bb7b0b56cc343b94bd291403405634424e3f27d994",
       hint: {
         es: "Cada ficha tiene atributos diferentes y encaja bien en JSON.",
         en: "Every product carries different attributes inside a flexible JSON payload.",
         fr: "Chaque fiche possède des attributs différents en JSON flexible.",
-      },
-      explanation: {
-        es: "Las BD documentales almacenan objetos variables cómodamente sin columnas vacías.",
-        en: "Document databases store variable product shapes cleanly without sparse columns.",
-        fr: "Les bases documentaires stockent facilement des objets aux champs variables.",
       },
     },
     {
@@ -174,16 +154,11 @@ export const N03_LEVEL: World1LevelDefinition = {
         fr: "Système de facturation légale avec clients, lignes et taxes strictes",
       },
       options: MODEL_OPTIONS,
-      correctOptionId: "relational",
+      answerHash: "335e4d2b6810a795e310fec618c7b3ae185dcbeecffba796a213ea1498e66504",
       hint: {
         es: "Esquema rígido y relaciones claras entre cliente y factura.",
         en: "Rigid schema and clear client-to-invoice relationships.",
         fr: "Schéma rigide et relations claires entre client et facture.",
-      },
-      explanation: {
-        es: "El modelo relacional evita inconsistencias y facilita auditorías contables.",
-        en: "The relational model prevents inconsistencies and simplifies accounting audits.",
-        fr: "Le modèle relationnel évite les incohérences et facilite les audits.",
       },
     },
     {
@@ -194,16 +169,11 @@ export const N03_LEVEL: World1LevelDefinition = {
         fr: "Classement mondial en temps réel consulté par clé de joueur",
       },
       options: MODEL_OPTIONS,
-      correctOptionId: "kv",
+      answerHash: "53ce7bab54f35af38210197a07e2708e4358035c6623eac377bcb186bb459847",
       hint: {
         es: "Mínima latencia leyendo/actualizando un valor asociado a un ID.",
         en: "Minimal latency updating a single score bound to an ID.",
         fr: "Latence minimale pour lire/mettre à jour un score lié à un ID.",
-      },
-      explanation: {
-        es: "Clave-Valor ofrece altísimo rendimiento en contadores y marcadores en memoria.",
-        en: "Key-Value engines deliver extreme speed for in-memory scores and counters.",
-        fr: "Le modèle clé-valeur offre une vitesse extrême pour les scores en mémoire.",
       },
     },
   ],
@@ -230,16 +200,11 @@ export const N03_LEVEL: World1LevelDefinition = {
         { id: "flat", label: { es: "Tabla plana única", en: "Single flat table", fr: "Table plate unique" } },
         { id: "redundancy", label: { es: "Redundancia forzada", en: "Forced redundancy", fr: "Redondance forcée" } },
       ],
-      correctOptionId: "polyglot",
+      answerHash: "c941173a72a61afbb6c3926a4330536796130d52bb44c3ddd38dbe1ca4f90727",
       hint: {
         es: "Igual que una persona que habla varios idiomas según con quién conversa.",
         en: "Like a person speaking multiple languages depending on the audience.",
         fr: "Comme une personne parlant plusieurs langues selon le contexte.",
-      },
-      explanation: {
-        es: "Combinar SQL (pagos) + Clave-Valor (sesiones) aprovecha lo mejor de cada modelo.",
-        en: "Pairing SQL (payments) + Key-Value (sessions) leverages each model's strengths.",
-        fr: "Associer SQL (paiements) + Clé-Valeur (sessions) tire le meilleur des deux mondes.",
       },
     },
     {
@@ -254,16 +219,11 @@ export const N03_LEVEL: World1LevelDefinition = {
         { id: "kv_only", label: { es: "Solo Clave-Valor", en: "Key-Value only", fr: "Clé-Valeur uniquement" } },
         { id: "txt_only", label: { es: "Archivos .txt sueltos", en: "Loose .txt files", fr: "Fichiers .txt épars" } },
       ],
-      correctOptionId: "rel_graph",
+      answerHash: "55f789ca508fad4fed55f036e0860a6e27992aa1b0c0915632872ab0a844a12b",
       hint: {
         es: "Facturación necesita integridad estricta; recomendaciones necesitan aristas.",
         en: "Billing needs strict integrity; friend discovery needs graph edges.",
         fr: "La facturation exige intégrité stricte ; les amis exigent des arêtes.",
-      },
-      explanation: {
-        es: "Relacional asegura los cobros y Grafos resuelve saltos sociales al instante.",
-        en: "Relational secures billing while Graph handles social hops rapidly.",
-        fr: "Le relationnel sécurise les paiements et le graphe accélère les liens sociaux.",
       },
     },
   ],

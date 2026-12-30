@@ -113,16 +113,11 @@ export const N06_LEVEL: World1LevelDefinition = {
         fr: "Une note non corrigée est enregistrée comme `0` au lieu de `NULL`, faussant la moyenne.",
       },
       options: CODD_OPTIONS,
-      correctOptionId: "R3",
+      answerHash: "e8dbd5227d9c46fd9839a5bd314417097f0c9108edd1874ae0c86b5821053014",
       hint: {
         es: "Trata sobre la diferencia entre «dato ausente» y el número cero.",
         en: "This rule governs missing/unknown values vs. zero.",
         fr: "Cette règle concerne les valeurs inconnues face à zéro.",
-      },
-      explanation: {
-        es: "Regla 3 (Tratamiento sistemático de nulos): desconocido debe ser NULL, jamás 0 ni cadena vacía.",
-        en: "Rule 3 (Systematic NULLs): unknown data must be NULL, never 0 or empty string.",
-        fr: "Règle 3 : l'absence de valeur s'exprime avec NULL, jamais avec 0.",
       },
     },
     {
@@ -133,16 +128,11 @@ export const N06_LEVEL: World1LevelDefinition = {
         fr: "Une table n'a pas de clé primaire et l'appli demande : « supprime la 4e ligne physique ».",
       },
       options: CODD_OPTIONS,
-      correctOptionId: "R2",
+      answerHash: "45bc7d96bb005ce47991d04d8ab0e98c84d78b214fae5a97d1f6236d8046fcf5",
       hint: {
         es: "Cada dato debe localizarse por tabla, PK y columna.",
         en: "Every datum must be addressed by table, PK, and column.",
         fr: "Chaque donnée doit être accessible via table, PK et colonne.",
-      },
-      explanation: {
-        es: "Regla 2 (Acceso garantizado): nunca debe dependerse del orden físico de filas.",
-        en: "Rule 2 (Guaranteed access): never rely on physical row ordering.",
-        fr: "Règle 2 : ne dépendez jamais de l'ordre physique des lignes.",
       },
     },
     {
@@ -153,16 +143,11 @@ export const N06_LEVEL: World1LevelDefinition = {
         fr: "Un système met « tel1, tel2, tel3 » dans une seule cellule et cache des données en commentaires.",
       },
       options: CODD_OPTIONS,
-      correctOptionId: "R1",
+      answerHash: "d86b482e3bfe7b6e2b46c4fce21c0f506c1ca233e51ec4f4e59a893a76ef58eb",
       hint: {
         es: "Todo dato debe representarse explícitamente en celdas atómicas de tablas.",
         en: "All data must live explicitly as values in table cells.",
         fr: "Toute donnée doit être représentée explicitement dans des cellules de table.",
-      },
-      explanation: {
-        es: "Regla 1 (Regla de la información): los datos solo existen como valores explícitos en celdas de tablas.",
-        en: "Rule 1 (Information rule): data belongs solely as explicit table-cell values.",
-        fr: "Règle 1 : les données n'existent que comme valeurs explicites en table.",
       },
     },
     {
@@ -173,16 +158,11 @@ export const N06_LEVEL: World1LevelDefinition = {
         fr: "La règle `prix > 0` n'existe qu'en JavaScript côté web ; un script insère `-50` sans blocage.",
       },
       options: CODD_OPTIONS,
-      correctOptionId: "R10",
+      answerHash: "90ac2170f0142663fa9889398d1a87bf487d4410cb4f6e359936162277c9b2ac",
       hint: {
         es: "Las restricciones pertenecen al SGBD, no a una pantalla concreta.",
         en: "Constraints must reside inside the DBMS, not a single UI form.",
         fr: "Les contraintes doivent vivre dans le SGBD, pas seulement dans le formulaire.",
-      },
-      explanation: {
-        es: "Regla 10 (Independencia de integridad): CHECK/PK/FK deben definirse dentro del propio SGBD.",
-        en: "Rule 10 (Integrity independence): CHECK/PK/FK rules belong inside the DBMS.",
-        fr: "Règle 10 : les règles d'intégrité doivent être stockées dans le SGBD.",
       },
     },
     {
@@ -193,16 +173,11 @@ export const N06_LEVEL: World1LevelDefinition = {
         fr: "Il faut lire un fichier externe `schema.txt` car il n'existe aucun catalogue SQL.",
       },
       options: CODD_OPTIONS,
-      correctOptionId: "R4",
+      answerHash: "8bfc73232d65130626f1311ae8ccc358e608ecd13f56ca72047c7d4872f41cc8",
       hint: {
         es: "La descripción de la propia base debe poder consultarse como una tabla más.",
         en: "Database metadata itself should be queryable with SQL.",
         fr: "Les métadonnées doivent être interrogeables en SQL.",
-      },
-      explanation: {
-        es: "Regla 4 (Catálogo dinámico en línea): `sqlite_master` e `information_schema` exponen el esquema en SQL.",
-        en: "Rule 4 (Active online catalog): `sqlite_master` / `information_schema` expose schema via SQL.",
-        fr: "Règle 4 : le catalogue en ligne permet d'interroger le schéma via SQL.",
       },
     },
     {
@@ -213,16 +188,11 @@ export const N06_LEVEL: World1LevelDefinition = {
         fr: "Après ajout d'un index pour accélérer les lectures, il faut réécrire tous les écrans de l'appli.",
       },
       options: CODD_OPTIONS,
-      correctOptionId: "R8",
+      answerHash: "791affc467241d1a188d4d42413a06b17b603b33a501d6d4dc2d142ce7f03123",
       hint: {
         es: "Cambios internos de almacenamiento físico no deben romper las consultas.",
         en: "Physical storage optimizations must never break application queries.",
         fr: "Les optimisations physiques ne doivent jamais casser les requêtes.",
-      },
-      explanation: {
-        es: "Regla 8 (Independencia física): crear índices o cambiar almacenamiento es transparente para SQL.",
-        en: "Rule 8 (Physical independence): indexing and storage layout stay invisible to SQL apps.",
-        fr: "Règle 8 : les index restent totalement transparents pour les applications.",
       },
     },
     {
@@ -233,16 +203,11 @@ export const N06_LEVEL: World1LevelDefinition = {
         fr: "Le moteur oblige à supprimer ligne par ligne en boucle et interdit `DELETE ... WHERE`.",
       },
       options: CODD_OPTIONS,
-      correctOptionId: "R7",
+      answerHash: "69df80728ea5984ef943fab64aa831d62657066ef8f72897d7bdabf1426d00da",
       hint: {
         es: "SQL actúa sobre conjuntos completos de filas en una sola sentencia.",
         en: "Relational writes must work on whole sets of rows at once.",
         fr: "Les écritures doivent agir sur des ensembles complets de lignes.",
-      },
-      explanation: {
-        es: "Regla 7 (Operaciones de alto nivel): INSERT, UPDATE y DELETE operan sobre conjuntos.",
-        en: "Rule 7 (High-level set ops): INSERT, UPDATE, and DELETE act on sets.",
-        fr: "Règle 7 : les opérations agissent sur des ensembles de lignes.",
       },
     },
     {
@@ -253,16 +218,11 @@ export const N06_LEVEL: World1LevelDefinition = {
         fr: "Un outil d'import rapide contourne les clés étrangères et crée des commandes orphelines.",
       },
       options: CODD_OPTIONS,
-      correctOptionId: "R12",
+      answerHash: "354c4ee42a29f990a9d1ea426ac0bb25761c5bb5d00210009866b323851fcacd",
       hint: {
         es: "Ninguna puerta trasera debe saltarse las reglas de integridad.",
         en: "No low-level path may bypass integrity rules.",
         fr: "Aucune porte dérobée ne doit contourner l'intégrité.",
-      },
-      explanation: {
-        es: "Regla 12 (Regla de no subversión): ni siquiera una herramienta rápida puede evadir las restricciones.",
-        en: "Rule 12 (Non-subversion): no low-level interface may circumvent constraints.",
-        fr: "Règle 12 : aucune interface ne peut contourner les contraintes.",
       },
     },
   ],
@@ -288,16 +248,11 @@ export const N06_LEVEL: World1LevelDefinition = {
         { id: "9", label: { es: "9 (ignora el NULL)", en: "9 (ignores NULL)", fr: "9 (ignore NULL)" } },
         { id: "6", label: { es: "6 (trata NULL como 0)", en: "6 (treats NULL as 0)", fr: "6 (traite NULL comme 0)" } },
       ],
-      correctOptionId: "9",
+      answerHash: "80e31408da6038719b34a651bf90ad3400184e601121fbf2650dbbdab01e966c",
       hint: {
         es: "SQL ignora valores desconocidos al promediar.",
         en: "SQL ignores unknown values when computing AVG.",
         fr: "SQL ignore les valeurs inconnues dans AVG.",
-      },
-      explanation: {
-        es: "(8 + 10) / 2 = 9. Por eso guardar `0` cuando falta una nota falsifica la media a 6.",
-        en: "(8 + 10) / 2 = 9. Storing `0` instead would falsely drop the mean to 6.",
-        fr: "(8 + 10) / 2 = 9. Mettre `0` abaisserait faussement la moyenne à 6.",
       },
     },
     {
@@ -311,16 +266,11 @@ export const N06_LEVEL: World1LevelDefinition = {
         { id: "no_is_null", label: { es: "No: debe escribirse `IS NULL`", en: "No: you must write `IS NULL`", fr: "Non : il faut écrire `IS NULL`" } },
         { id: "yes_eq", label: { es: "Sí: `= NULL` funciona igual", en: "Yes: `= NULL` works identically", fr: "Oui : `= NULL` est identique" } },
       ],
-      correctOptionId: "no_is_null",
+      answerHash: "0bde632c997ea1fb57bbe8bf10f8d17884bd6c09e8d43b1596d7e425b45a3b95",
       hint: {
         es: "Desconocido comparado con desconocido nunca es «verdadero».",
         en: "Unknown compared to unknown is never 'true'.",
         fr: "Inconnu comparé à inconnu n'est jamais « vrai ».",
-      },
-      explanation: {
-        es: "En lógica trivaluada SQL, `NULL = NULL` evalúa a desconocido; siempre usa `IS NULL` / `IS NOT NULL`.",
-        en: "In SQL three-valued logic, `NULL = NULL` evaluates to UNKNOWN; always use `IS NULL`.",
-        fr: "En logique SQL ternaire, `NULL = NULL` est inconnu ; utilisez toujours `IS NULL`.",
       },
     },
   ],

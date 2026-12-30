@@ -196,8 +196,4 @@ export const levelN16: SqlLevelDefinition = {
       fr: "Pour le Bonus ajoutez avant `COMMIT;` : `INSERT INTO movimientos (cuenta_id, concepto, importe) VALUES (1, 'Salaire', 150);`.",
     },
   ],
-  referenceSolutionSql: `BEGIN;
-UPDATE cuentas SET saldo = saldo + 150 WHERE id = 1;
-INSERT INTO movimientos (cuenta_id, concepto, importe) VALUES (1, 'Ingreso prueba', 150);
-COMMIT;`,
 };

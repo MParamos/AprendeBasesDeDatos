@@ -222,12 +222,4 @@ export const levelN23: SqlLevelDefinition = {
       fr: "Pour le Bonus combinez `WHERE oficial = 1`, `GROUP BY equipo`, `HAVING AVG(puntos) > 60`, `ORDER BY moy DESC` avec `COUNT(*)` et `AVG(puntos)`.",
     },
   ],
-  referenceSolutionSql: `INSERT INTO partidas (id, jugador, equipo, mapa, puntos, asistencias, oficial, fecha) VALUES
-  (41, 'Lola Mento', 'Pixel Wolves', 'SkyVault', 91, 9, 1, '2026-03-20'),
-  (42, 'Lola Mento', 'Pixel Wolves', 'CyberDock', 87, 8, 1, '2026-03-21');
-SELECT COUNT(*) AS total_partidas, ROUND(AVG(puntos), 2) AS media_global FROM partidas;
-SELECT equipo, SUM(puntos) AS total_puntos FROM partidas GROUP BY equipo ORDER BY total_puntos DESC LIMIT 3;
-SELECT mapa, COUNT(*) AS oficiales FROM partidas WHERE oficial = 1 GROUP BY mapa;
-SELECT jugador, COUNT(*) AS jugadas FROM partidas GROUP BY jugador HAVING COUNT(*) >= 3;
-SELECT equipo, COUNT(*) AS jugadas, ROUND(AVG(puntos), 2) AS media FROM partidas WHERE oficial = 1 GROUP BY equipo HAVING AVG(puntos) > 65 ORDER BY media DESC;`,
 };

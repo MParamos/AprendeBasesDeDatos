@@ -1,6 +1,6 @@
 /**
  * Side panel displaying live missions/milestones progress, bonus badge,
- * progressive hints, and optional reference solution reveal (caps stars at 1★).
+ * and progressive hints (no reference solution reveal button).
  */
 
 import type { I18nStore } from "../i18n/i18nStore";
@@ -11,9 +11,7 @@ export interface MilestonePanelProps {
   readonly def: SqlLevelDefinition;
   readonly milestonesState: Readonly<Record<string, boolean>>;
   readonly revealedHintsCount: number;
-  readonly revealedSolution: boolean;
   readonly onRevealHint: () => void;
-  readonly onRevealSolution: () => void;
 }
 
 export function renderMilestonePanel(
@@ -22,7 +20,7 @@ export function renderMilestonePanel(
   i18n: I18nStore,
 ): void {
   const lang = i18n.getLang();
-  const { def, milestonesState, revealedHintsCount, revealedSolution } = props;
+  const { def, milestonesState, revealedHintsCount } = props;
 
   const total = def.missions.length;
   const completed = def.missions.filter((m) => milestonesState[m.id]).length;
@@ -53,15 +51,6 @@ export function renderMilestonePanel(
   const hasMoreHints = revealedHintsCount < def.hints.length;
   const headingKey = def.kind === "challenge" ? "sql_milestones_title" : "sql_missions_title";
 
-  const solutionHtml = revealedSolution
-    ? `
-      <div class="sql-solution-box">
-        <div class="sql-solution-warn">${escapeHtml(i18n.t("sql_solution_cap_note"))}</div>
-        <pre class="sql-solution-code">${escapeHtml(def.referenceSolutionSql)}</pre>
-      </div>
-    `
-    : "";
-
   container.innerHTML = `
     <div class="milestone-card">
       <div class="milestone-head">
@@ -82,20 +71,13 @@ export function renderMilestonePanel(
             }),
           )}
         </button>
-        <button type="button" class="btn btn-secondary btn-sm" id="sqlRevealBtn" ${revealedSolution ? "disabled" : ""}>
-          👁 ${escapeHtml(i18n.t("sql_btn_reveal_solution"))}
-        </button>
       </div>
 
       ${hintsHtml}
-      ${solutionHtml}
     </div>
   `;
 
   container.querySelector("#sqlHintBtn")?.addEventListener("click", () => {
     if (hasMoreHints) props.onRevealHint();
-  });
-  container.querySelector("#sqlRevealBtn")?.addEventListener("click", () => {
-    if (!revealedSolution) props.onRevealSolution();
   });
 }

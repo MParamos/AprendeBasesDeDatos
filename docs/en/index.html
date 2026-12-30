@@ -55,7 +55,7 @@
           A 100% static, browser-executed educational platform for mastering <strong>relational databases and SQL from absolute zero</strong>, powered by real <strong>SQLite 3 in WebAssembly (<code>sql.js</code>)</strong>, paired with a zero-upload local teacher batch grader (<code>/corrector</code>).
         </p>
         <div class="badge-row">
-          <span class="badge">100% Browser RAM (SQLite WASM)</span>
+          <span class="badge">Local SQLite WASM · Encrypted IndexedDB</span>
           <span class="badge badge-cyan">Zero Server PII / Classroom Safe</span>
           <span class="badge">5 Worlds · 28 Levels · 84 ★</span>
           <span class="badge badge-cyan">Trilingual: EN · ES · FR</span>
@@ -63,7 +63,7 @@
         </div>
         <div class="card-grid">
           <div class="card"><h3>Real SQLite, Zero Installs</h3><p>Vendored <code>sql.js@1.17.0</code> runs SQLite 3 directly in browser RAM with <code>PRAGMA foreign_keys = ON</code> enforced on every session and snapshot restore.</p></div>
-          <div class="card"><h3>Absolute Classroom Privacy</h3><p>Zero backend, zero accounts, zero tracking cookies, and zero <code>localStorage</code>/<code>sessionStorage</code>/<code>IndexedDB</code>. Progress moves strictly inside signed <code>.zip</code> files.</p></div>
+          <div class="card"><h3>Classroom Privacy with Encrypted Recovery</h3><p>Zero backend, zero accounts, and zero tracking cookies. Temporary crash recovery is encrypted in <code>IndexedDB</code> with student identity and a unique PIN (never auto-resumed; 5-min idle lock). Only the signed <code>.zip</code> guarantees persistence.</p></div>
           <div class="card"><h3>5-World Gamified Curriculum</h3><p>Interactive infographics (including Codd's Rules R0–R12), live table diffs, transaction banners, 5 SQL visualizers, and 4 autonomous milestone challenges (38 total milestones).</p></div>
           <div class="card"><h3>Local Batch Grader (<code>/corrector</code>)</h3><p>Teachers drop a whole class of <code>.zip</code> submissions into the browser to check SHA-256 integrity, 8 forensic signals, attempt histories, and OWASP-safe CSV/TSV exports.</p></div>
         </div>

@@ -17,7 +17,7 @@ import type { Page } from "playwright-core";
 import { LEVELS, WORLDS, type LevelId, type WorldId } from "../../shared/curriculumManifest";
 import type { LevelProgressState, WorldChainRef } from "../../web/src/domain/types";
 import { buildSaveZip } from "../../web/src/domain/zipArchiveCodec";
-import { assert, runStandaloneSpec, type E2eSpec } from "./helpers";
+import { assert, dismissLevelTransition, runStandaloneSpec, type E2eSpec } from "./helpers";
 
 async function runSql(page: Page, sql: string): Promise<void> {
   await page.fill("#sqlEditorInput", sql);
@@ -100,6 +100,7 @@ async function completeCurrentSqlLevel(page: Page, expectNextBtn = true): Promis
   if (expectNextBtn) {
     await page.click("[data-celebration-next]");
     await page.waitForSelector("#levelCelebrationModal", { state: "hidden", timeout: 4000 });
+    await dismissLevelTransition(page);
   }
 }
 

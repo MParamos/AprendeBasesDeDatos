@@ -55,7 +55,7 @@
           Plateforme éducative 100 % statique exécutée dans le navigateur pour apprendre <strong>les bases de données relationnelles et SQL à partir de zéro</strong>, propulsée par <strong>SQLite 3 réel en WebAssembly (<code>sql.js</code>)</strong> et accompagnée d'un correcteur local sans serveur (<code>/corrector</code>).
         </p>
         <div class="badge-row">
-          <span class="badge">100 % RAM du navigateur (SQLite WASM)</span>
+          <span class="badge">SQLite WASM local · IndexedDB chiffré</span>
           <span class="badge badge-cyan">Zéro donnée serveur</span>
           <span class="badge">5 Mondes · 28 niveaux · 84 ★</span>
           <span class="badge badge-cyan">Trilingue : FR · ES · EN</span>
@@ -63,7 +63,7 @@
         </div>
         <div class="card-grid">
           <div class="card"><h3>SQLite réel sans installation</h3><p><code>sql.js@1.17.0</code> embarqué (zéro CDN) exécute SQLite 3 en mémoire vive avec <code>PRAGMA foreign_keys = ON</code> activé en permanence.</p></div>
-          <div class="card"><h3>Confidentialité scolaire absolue</h3><p>Zéro backend, zéro compte, zéro cookie de suivi et zéro <code>localStorage</code>/<code>sessionStorage</code>/<code>IndexedDB</code>. La progression circule en <code>.zip</code> signé.</p></div>
+          <div class="card"><h3>Confidentialité scolaire et récupération chiffrée</h3><p>Zéro backend, zéro compte et zéro cookie de suivi. La récupération temporaire est chiffrée dans <code>IndexedDB</code> avec l'identité et un PIN unique (sans reprise auto ; verrouillage après 5 min). Seul le <code>.zip</code> signé garantit la sauvegarde.</p></div>
           <div class="card"><h3>Parcours ludifié en 5 Mondes</h3><p>Infographies interactives (règles de Codd R0–R12), diffs en direct, bandeaux ACID, 5 visualiseurs SQL et 4 défis autonomes (38 jalons).</p></div>
           <div class="card"><h3>Correcteur local (<code>/corrector</code>)</h3><p>Déposez les <code>.zip</code> de toute la classe pour contrôler SHA-256, 8 alertes forensiques, l'historique des tentatives et exporter en CSV/TSV OWASP.</p></div>
         </div>

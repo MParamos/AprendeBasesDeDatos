@@ -172,6 +172,7 @@ export async function buildWeb(): Promise<void> {
   const correctorRootHtml = rewriteIndexHtml(rawCorrectorHtml, [
     ["./assets/main.css", `./assets/${mainCssFile}`],
     ["./assets/corrector.css", `./assets/${correctorCssFile}`],
+    ["./assets/sqljs/sql-wasm.js", `./assets/${sqlJsDirName}/sql-wasm.js`],
     ["./assets/corrector.js", `./assets/${correctorJsFile}`],
     ["./assets/logo-aprende-bases-de-datos.svg", `./assets/${headerLogoFile}`],
   ]);
@@ -182,6 +183,7 @@ export async function buildWeb(): Promise<void> {
   const correctorSubdirHtml = rewriteIndexHtml(rawCorrectorHtml, [
     ["./assets/main.css", `../assets/${mainCssFile}`],
     ["./assets/corrector.css", `../assets/${correctorCssFile}`],
+    ["./assets/sqljs/sql-wasm.js", `../assets/${sqlJsDirName}/sql-wasm.js`],
     ["./assets/corrector.js", `../assets/${correctorJsFile}`],
     ["./assets/logo-aprende-bases-de-datos.svg", `../assets/${headerLogoFile}`],
     ['href="./"', 'href="../"'],

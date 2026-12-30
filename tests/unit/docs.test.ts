@@ -101,4 +101,16 @@ describe("GitHub Pages documentation (docs/)", () => {
       }
     }
   });
+
+  test("docs/js/docs.js injects trilingual no-AI integrity banner styled by docs/css/style.css", () => {
+    const docsJs = readFileSync(join(DOCS_ROOT, "js/docs.js"), "utf8");
+    const docsCss = readFileSync(join(DOCS_ROOT, "css/style.css"), "utf8");
+
+    expect(docsJs).toContain("docsIntegrityBanner");
+    expect(docsJs).toContain("sin usar IA");
+    expect(docsJs).toContain("without using AI");
+    expect(docsJs).toContain("sans IA");
+    expect(docsJs).toContain("Miguel");
+    expect(docsCss).toContain(".docs-integrity-banner");
+  });
 });

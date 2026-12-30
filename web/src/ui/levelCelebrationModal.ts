@@ -4,7 +4,7 @@
  * chimes, transparent evaluation breakdown, and next/replay/save actions.
  */
 
-import { getLevelById } from "../../../shared/curriculumManifest";
+import { formatWorldLabel, getLevelById } from "../../../shared/curriculumManifest";
 import type { CelebrationSummary, LevelId } from "../domain/types";
 import type { I18nStore } from "../i18n/i18nStore";
 import type { TranslationKey } from "../i18n/translations";
@@ -202,7 +202,9 @@ export function mountLevelCelebrationModal(
 
     const nextLabel = summary.nextLevelId
       ? summary.nextWorldId && summary.nextWorldId !== level.worldId
-        ? i18n.t("celebration_btn_next_world", { world: summary.nextWorldId })
+        ? i18n.t("celebration_btn_next_world", {
+            world: formatWorldLabel(summary.nextWorldId, i18n.getLang()),
+          })
         : i18n.t("celebration_btn_next")
       : i18n.t("celebration_btn_finish");
 

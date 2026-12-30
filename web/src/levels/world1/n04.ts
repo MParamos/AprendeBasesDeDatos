@@ -96,16 +96,11 @@ export const N04_LEVEL: World1LevelDefinition = {
         fr: "Appli mobile de notes hors-ligne stockant tout sur le téléphone sans serveur.",
       },
       options: ENGINE_OPTIONS,
-      correctOptionId: "sqlite",
+      answerHash: "00b2a018b0c99e5dd2a0b8dc66d0d3c2c271bd001ecc81e3813594ae24e24649",
       hint: {
         es: "Necesitas una base de datos embebida ligera en un solo archivo.",
         en: "You need an embedded, lightweight, single-file database.",
         fr: "Il faut une base embarquée légère dans un seul fichier.",
-      },
-      explanation: {
-        es: "SQLite es el estándar mundial para almacenamiento local embebido.",
-        en: "SQLite is the global standard for local embedded storage.",
-        fr: "SQLite est le standard mondial du stockage local embarqué.",
       },
     },
     {
@@ -116,16 +111,11 @@ export const N04_LEVEL: World1LevelDefinition = {
         fr: "Startup exigeant respect strict du standard SQL, types riches et analyses complexes.",
       },
       options: ENGINE_OPTIONS,
-      correctOptionId: "postgresql",
+      answerHash: "7b2ee8f407cc0ddb841f085962e015d86b18a2a5684fc0193c57c909d2f02345",
       hint: {
         es: "Es el referente open-source más potente en consultas avanzadas.",
         en: "The flagship open-source engine for advanced relational workloads.",
         fr: "Le moteur open-source de référence pour les requêtes avancées.",
-      },
-      explanation: {
-        es: "PostgreSQL brilla por su fidelidad al estándar SQL y extensibilidad.",
-        en: "PostgreSQL shines for standards compliance and extensibility.",
-        fr: "PostgreSQL brille par sa conformité SQL et son extensibilité.",
       },
     },
     {
@@ -136,16 +126,11 @@ export const N04_LEVEL: World1LevelDefinition = {
         fr: "Site web classique type WordPress sur hébergement mutualisé.",
       },
       options: ENGINE_OPTIONS,
-      correctOptionId: "mysql",
+      answerHash: "4f670a80bfeb04f16e6ef214ff49a961a7b1f1847fe86fec9cbb91443e2c1313",
       hint: {
         es: "El compañero histórico de PHP y WordPress desde hace décadas.",
         en: "The historic companion of PHP and WordPress for decades.",
         fr: "Le compagnon historique de PHP et WordPress.",
-      },
-      explanation: {
-        es: "MySQL está universalmente soportado en hostings clásicos LAMP.",
-        en: "MySQL is universally preinstalled across classic LAMP hosts.",
-        fr: "MySQL est universellement disponible sur les hébergements LAMP.",
       },
     },
     {
@@ -156,16 +141,11 @@ export const N04_LEVEL: World1LevelDefinition = {
         fr: "Organisme public migrant depuis MySQL vers un fork compatible 100 % communautaire.",
       },
       options: ENGINE_OPTIONS,
-      correctOptionId: "mariadb",
+      answerHash: "3c7826d26b1fc5aca21190baf0892fc2146c3e7c12f8840394252eeba46c9bb3",
       hint: {
         es: "Nació directamente como bifurcación (fork) de MySQL.",
         en: "Born directly as an open-source fork of MySQL.",
         fr: "Né directement comme fork libre de MySQL.",
-      },
-      explanation: {
-        es: "MariaDB mantiene compatibilidad directa con MySQL bajo licencia libre comunitaria.",
-        en: "MariaDB offers drop-in MySQL compatibility under community governance.",
-        fr: "MariaDB reste compatible avec MySQL sous gouvernance communautaire.",
       },
     },
     {
@@ -176,16 +156,11 @@ export const N04_LEVEL: World1LevelDefinition = {
         fr: "Réseau IoT envoyant des documents JSON variables selon le modèle de capteur.",
       },
       options: ENGINE_OPTIONS,
-      correctOptionId: "mongodb",
+      answerHash: "1d8d9e95c3a80795c944212fcbc6a3f23e6eb6e16f5a0044148c8c299b1a2095",
       hint: {
         es: "Un motor documental sin esquema rígido fijo.",
         en: "A document database without a rigid fixed table schema.",
         fr: "Une base documentaire sans schéma tabulaire figé.",
-      },
-      explanation: {
-        es: "MongoDB guarda documentos JSON cambiantes de forma nativa.",
-        en: "MongoDB natively ingests flexible JSON-like documents.",
-        fr: "MongoDB ingère nativement des documents JSON évolutifs.",
       },
     },
     {
@@ -196,16 +171,11 @@ export const N04_LEVEL: World1LevelDefinition = {
         fr: "Prototype rapide de chat temps réel sans serveur à administrer.",
       },
       options: ENGINE_OPTIONS,
-      correctOptionId: "firebase",
+      answerHash: "8a681a6ededa954ced3fe4de0ed1627a21641761ca6565b170702df87e09ac44",
       hint: {
         es: "Servicio gestionado en la nube con sincronización automática.",
         en: "Managed cloud service with built-in live sync.",
         fr: "Service cloud géré avec synchronisation en direct.",
-      },
-      explanation: {
-        es: "Firebase acelera prototipos en tiempo real sin mantener infraestructura.",
-        en: "Firebase speeds up real-time prototypes with zero server ops.",
-        fr: "Firebase accélère les prototypes temps réel sans gérer de serveur.",
       },
     },
   ],
@@ -231,16 +201,11 @@ export const N04_LEVEL: World1LevelDefinition = {
         { id: "server", label: { es: "Es embebida; conviene un motor cliente-servidor como PostgreSQL", en: "It is embedded; prefer client-server like PostgreSQL", fr: "C'est embarqué ; préférez client-serveur (PostgreSQL)" } },
         { id: "nosql", label: { es: "Porque SQLite no entiende SELECT", en: "Because SQLite cannot run SELECT", fr: "Car SQLite ne gère pas SELECT" } },
       ],
-      correctOptionId: "server",
+      answerHash: "9534a5e4102a4a1e0467211e1fd3e4418ebf6273080082550738d9445768742d",
       hint: {
         es: "Piensa en concurrencia de escritura en red frente a archivo local.",
         en: "Think about networked concurrent writers vs. a local file.",
         fr: "Comparez des écritures réseau concurrentes à un fichier local.",
-      },
-      explanation: {
-        es: "SQLite es brillante en local/baja concurrencia de escritura; para cientos de clientes concurrentes en red brilla PostgreSQL.",
-        en: "SQLite excels locally; PostgreSQL handles high concurrent network writes.",
-        fr: "SQLite excelle en local ; PostgreSQL gère les fortes écritures réseau.",
       },
     },
     {
@@ -254,16 +219,11 @@ export const N04_LEVEL: World1LevelDefinition = {
         { id: "standard", label: { es: "Porque SQL es un lenguaje estándar compartido", en: "Because SQL is a shared standard language", fr: "Parce que SQL est un langage standard partagé" } },
         { id: "same_file", label: { es: "Porque todos usan el mismo binario exacto", en: "Because they share the exact same binary", fr: "Parce qu'ils partagent le même binaire" } },
       ],
-      correctOptionId: "standard",
+      answerHash: "01f1eb445285178eb56c00bc22cb02c6fa828a0eae8ac83d271c60be257316a1",
       hint: {
         es: "SELECT, WHERE, JOIN y GROUP BY son comunes a todos ellos.",
         en: "SELECT, WHERE, JOIN, and GROUP BY belong to the SQL standard.",
         fr: "SELECT, WHERE, JOIN et GROUP BY font partie du standard SQL.",
-      },
-      explanation: {
-        es: "Aprender el estándar relacional te da habilidades transferibles a cualquier SGBD SQL.",
-        en: "Mastering standard relational SQL transfers directly across SQL engines.",
-        fr: "Maîtriser le SQL relationnel standard se transfère à tout SGBD SQL.",
       },
     },
   ],

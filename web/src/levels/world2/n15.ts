@@ -207,23 +207,4 @@ export const levelN15: SqlLevelDefinition = {
       fr: "Utilisez `DISTINCT` sans jamais lancer UPDATE/DELETE sans WHERE pour obtenir le Bonus 10/10.",
     },
   ],
-  referenceSolutionSql: `CREATE TABLE productos (
-  id INTEGER PRIMARY KEY,
-  nombre TEXT NOT NULL,
-  categoria TEXT NOT NULL,
-  precio REAL CHECK (precio > 0),
-  sku TEXT UNIQUE
-);
-INSERT INTO productos (id, nombre, categoria, precio, sku) VALUES
-  (1, 'Edicion Esther Colero', 'Vinilo', 29.95, 'SKU-01'),
-  (2, 'Guitarra Retro', 'Musica', 149.00, 'SKU-02'),
-  (3, 'Poster Arcade', 'Arte', 14.50, 'SKU-03'),
-  (4, 'Vinilo Synth', 'Vinilo', 24.00, 'SKU-04'),
-  (5, 'Teclado Mecanico', 'Retro', 89.00, 'SKU-05');
-SELECT nombre, precio FROM productos WHERE precio >= 15 AND categoria = 'Vinilo';
-SELECT nombre FROM productos WHERE nombre LIKE '%Retro%';
-SELECT nombre, precio FROM productos ORDER BY precio DESC LIMIT 3;
-UPDATE productos SET precio = 19.99 WHERE id = 3;
-DELETE FROM productos WHERE id = 5;
-SELECT DISTINCT categoria FROM productos;`,
 };

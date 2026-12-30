@@ -119,5 +119,25 @@ describe("reportFormatter", () => {
     expect(reportFr).toContain("Tentative 1 (initiale)");
     expect(reportFr).toContain("Tentative 2 (amélioration)");
     expect(reportFr).toContain("HISTORIQUE DES SESSIONS REPRISES");
+
+    const selectiveEs = formatDeliveryReport({
+      ...base,
+      lang: "es",
+      selectedWorlds: ["M1", "M3"],
+    });
+    expect(selectiveEs).toContain("Mundo 1");
+    expect(selectiveEs).toContain("Mundo 3");
+    expect(selectiveEs).not.toContain("  M1 ·");
+    expect(selectiveEs).not.toContain("  M2 ·");
+    expect(selectiveEs).toContain("0/33");
+    expect(selectiveEs).toContain("0.00/10.00");
+
+    const selectiveWithM2 = formatDeliveryReport({
+      ...base,
+      lang: "es",
+      selectedWorlds: ["M2", "M3"],
+    });
+    expect(selectiveWithM2).toContain("3/36");
+    expect(selectiveWithM2).toContain("0.83/10.00");
   });
 });

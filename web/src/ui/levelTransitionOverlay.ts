@@ -2,9 +2,13 @@
  * Animated level-to-level transition overlay featuring the generic stick figure
  * walking from the origin node to the destination node and shattering the
  * padlock when entering a newly unlocked screen.
+ *
+ * Uses a relaxed animation pace and waits for the student to click the
+ * "Continue" button (or press Escape/Enter) rather than auto-dismissing.
  */
 
 import {
+  formatWorldLabel,
   getLevelById,
   getWorldById,
   type LevelId,
@@ -35,22 +39,26 @@ function getTransitionNodeIcon(kind: LevelManifestEntry["kind"]): string {
 export function mountLevelTransitionOverlay(
   modalsRoot: HTMLElement,
   i18n: I18nStore,
-  options: { readonly isAudioMuted: () => boolean },
+  options: {
+    readonly isAudioMuted: () => boolean;
+    readonly onSaveZip: () => Promise<boolean>;
+  },
 ): LevelTransitionController {
   const overlay = document.createElement("div");
   overlay.className = "modal-overlay transition-overlay is-hidden";
   overlay.id = "levelTransitionOverlay";
-  overlay.setAttribute("role", "status");
+  overlay.setAttribute("role", "dialog");
+  overlay.setAttribute("aria-modal", "true");
   overlay.setAttribute("aria-live", "polite");
   modalsRoot.appendChild(overlay);
 
-  let timers: number[] = [];
+  let soundTimer: number | null = null;
 
   const clearTimers = () => {
-    for (const timer of timers) {
-      window.clearTimeout(timer);
+    if (soundTimer !== null) {
+      window.clearTimeout(soundTimer);
+      soundTimer = null;
     }
-    timers = [];
   };
 
   const close = () => {
@@ -62,22 +70,16 @@ export function mountLevelTransitionOverlay(
 
   const play = ({ fromLevelId, toLevelId, unlockingPadlock }: LevelTransitionOptions) => {
     clearTimers();
-    if (
-      typeof window === "undefined" ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      close();
-      return;
-    }
 
     const lang = i18n.getLang();
     const fromLevel = getLevelById(fromLevelId);
     const toLevel = getLevelById(toLevelId);
     const toWorld = getWorldById(toLevel.worldId);
+    const toWorldLabel = formatWorldLabel(toWorld.id, lang);
 
     const heading =
       unlockingPadlock && fromLevel.worldId !== toLevel.worldId
-        ? i18n.t("transition_unlocking_world", { world: toWorld.id, title: toWorld.title[lang] })
+        ? i18n.t("transition_unlocking_world", { world: toWorldLabel, title: toWorld.title[lang] })
         : unlockingPadlock
           ? i18n.t("transition_unlocking_level", {
               code: toLevel.code,
@@ -95,7 +97,7 @@ export function mountLevelTransitionOverlay(
         data-to-level="${toLevel.id}"
         data-unlocking="${String(unlockingPadlock)}"
       >
-        <div class="transition-kicker">${escapeHtml(`${toWorld.icon} ${toWorld.id} · ${toWorld.title[lang]}`)}</div>
+        <div class="transition-kicker">${escapeHtml(`${toWorld.icon} ${toWorldLabel} · ${toWorld.title[lang]}`)}</div>
         <h2 class="transition-title">${escapeHtml(heading)}</h2>
 
         <div class="transition-track-scene${unlockingPadlock ? " is-unlocking" : " is-moving"}">
@@ -123,49 +125,62 @@ export function mountLevelTransitionOverlay(
           </div>
         </div>
 
-        <button type="button" class="btn btn-secondary btn-sm transition-skip-btn" data-transition-skip>
-          ${escapeHtml(i18n.t("transition_skip_hint"))}
-        </button>
+        <p class="transition-save-reminder" data-transition-save-reminder>
+          ${escapeHtml(i18n.t("transition_save_reminder"))}
+        </p>
+
+        <div class="transition-save-feedback is-hidden" data-transition-save-feedback role="status" aria-live="polite"></div>
+
+        <div class="transition-actions">
+          <button type="button" class="btn btn-secondary transition-save-btn" data-transition-save-zip>
+            ${escapeHtml(i18n.t("transition_save_zip_btn"))}
+          </button>
+          <button type="button" class="btn btn-primary transition-continue-btn" data-transition-continue>
+            ${escapeHtml(i18n.t("transition_continue_btn"))}
+          </button>
+        </div>
       </div>
     `;
 
     overlay.classList.remove("is-fading");
     overlay.classList.remove("is-hidden");
 
-    overlay.querySelector("[data-transition-skip]")?.addEventListener("click", (ev) => {
+    const saveBtn = overlay.querySelector<HTMLButtonElement>("[data-transition-save-zip]");
+    const feedbackEl = overlay.querySelector<HTMLDivElement>("[data-transition-save-feedback]");
+    saveBtn?.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      void options.onSaveZip().then((ok) => {
+        if (!feedbackEl) return;
+        feedbackEl.textContent = i18n.t(ok ? "transition_save_done" : "toast_save_error");
+        feedbackEl.classList.toggle("is-error", !ok);
+        feedbackEl.classList.remove("is-hidden");
+      });
+    });
+
+    const continueBtn = overlay.querySelector<HTMLButtonElement>("[data-transition-continue]");
+    continueBtn?.addEventListener("click", (ev) => {
       ev.stopPropagation();
       close();
     });
+    continueBtn?.focus();
 
-    if (unlockingPadlock) {
-      timers.push(
-        window.setTimeout(() => {
-          if (!options.isAudioMuted()) {
-            playPadlockBreakSound();
-          }
-        }, 920),
-      );
-      timers.push(
-        window.setTimeout(() => {
-          overlay.classList.add("is-fading");
-        }, 1420),
-      );
-      timers.push(window.setTimeout(close, 1650));
-    } else {
-      timers.push(
-        window.setTimeout(() => {
-          overlay.classList.add("is-fading");
-        }, 720),
-      );
-      timers.push(window.setTimeout(close, 900));
+    if (
+      unlockingPadlock &&
+      typeof window !== "undefined" &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      soundTimer = window.setTimeout(() => {
+        if (!options.isAudioMuted()) {
+          playPadlockBreakSound();
+        }
+        soundTimer = null;
+      }, 2380);
     }
   };
 
-  overlay.addEventListener("click", () => {
-    close();
-  });
   window.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !overlay.classList.contains("is-hidden")) {
+    if ((event.key === "Escape" || event.key === "Enter") && !overlay.classList.contains("is-hidden")) {
+      event.preventDefault();
       close();
     }
   });

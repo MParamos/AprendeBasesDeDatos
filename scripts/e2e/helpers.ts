@@ -12,6 +12,7 @@ import { homedir, tmpdir } from "node:os";
 import { extname, join, resolve } from "node:path";
 import type { Browser, Page, Response } from "playwright-core";
 import { chromium } from "playwright-core";
+import { verifyConceptChoice } from "../../web/src/domain/answerHash";
 
 export const PROJECT_ROOT = resolve(import.meta.dir, "../..");
 export const DIST_DIR = join(PROJECT_ROOT, "dist");
@@ -214,11 +215,12 @@ export async function completeWorld1Level(
 
   // Handle N05 flat-table anomaly cell clicking if present (idempotent toggle).
   if (def.cellAnomalyChallenge) {
+    const expectedAnomalyCells = new Set(["r1-c4", "r2-c4"]);
     for (const row of def.cellAnomalyChallenge.rows) {
       for (const cell of row.cells) {
         const btn = page.locator(`[data-anomaly-cell="${cell.cellId}"]`);
         const isSelected = (await btn.getAttribute("aria-pressed")) === "true";
-        if (cell.isAnomaly !== isSelected) {
+        if (expectedAnomalyCells.has(cell.cellId) !== isSelected) {
           await btn.click();
         }
       }
@@ -232,18 +234,88 @@ export async function completeWorld1Level(
   const wrongCount = options.wrongPracticeCount ?? 0;
   for (let idx = 0; idx < def.practiceTasks.length; idx++) {
     const task = def.practiceTasks[idx]!;
-    const targetOptionId =
-      idx < wrongCount
-        ? (task.options.find((opt) => opt.id !== task.correctOptionId)?.id ?? task.correctOptionId)
-        : task.correctOptionId;
+    const correctOpt = task.options.find((opt) =>
+      verifyConceptChoice(def.id, task.id, opt.id, task.answerHash),
+    )!;
+    const wrongOpt = task.options.find((opt) => opt.id !== correctOpt.id) ?? correctOpt;
+    const targetOptionId = idx < wrongCount ? wrongOpt.id : correctOpt.id;
     await page.click(`[data-task-id="${task.id}"][data-option-id="${targetOptionId}"]`);
   }
 
   if (options.withBonus) {
     for (const task of def.bonusTasks) {
-      await page.click(`[data-task-id="${task.id}"][data-option-id="${task.correctOptionId}"]`);
+      const correctOpt = task.options.find((opt) =>
+        verifyConceptChoice(def.id, task.id, opt.id, task.answerHash),
+      )!;
+      await page.click(`[data-task-id="${task.id}"][data-option-id="${correctOpt.id}"]`);
     }
   }
 
   await page.click("#completeWorld1Btn");
+}
+
+/**
+ * Walks through the 5-step animated onboarding modal, reads the unique one-time
+ * 6-digit PIN from Slide 4, waits for the 10-second acknowledgment countdown,
+ * optionally picks a subset of worlds (or clicks Full Experience), and starts
+ * the session.
+ */
+export async function completeOnboarding(
+  page: Page,
+  options: {
+    readonly selectedWorlds?: readonly import("../../shared/curriculumManifest").WorldId[];
+    readonly clickFullExperience?: boolean;
+  } = {},
+): Promise<{ readonly pin: string }> {
+  await page.waitForSelector("#onboardingModal:not(.is-hidden)", { timeout: 4000 });
+  // Slides 1 -> 2 -> 3 -> 4
+  for (let step = 1; step < 4; step++) {
+    await page.click("#onboardingNextBtn");
+  }
+  await page.waitForSelector('[data-onb-slide="4"]', { timeout: 4000 });
+
+  const pinDisplay = ((await page.locator("[data-onb-pin-value]").textContent()) ?? "").trim();
+  assert(/^\d{3}\s\d{3}$/.test(pinDisplay), `Unexpected Slide 4 PIN format: "${pinDisplay}"`);
+  assert(
+    await page.locator("#onboardingPinConfirmBtn").isDisabled(),
+    "Slide 4 PIN confirmation button must start disabled during 10s countdown",
+  );
+  assert(
+    await page.locator('[data-onb-dot="4"]').isDisabled(),
+    "Slide 5 dot must stay disabled until Slide 4 PIN is acknowledged",
+  );
+
+  await page.waitForSelector("#onboardingPinConfirmBtn:not([disabled])", { timeout: 15000 });
+  await page.click("#onboardingPinConfirmBtn");
+
+  await page.waitForSelector('[data-onb-slide="5"]', { timeout: 4000 });
+  await page.waitForSelector("[data-onb-worlds-warning]", { state: "visible", timeout: 4000 });
+
+  if (options.clickFullExperience) {
+    await page.click("#selectAllWorldsBtn");
+  } else if (options.selectedWorlds) {
+    const desired = new Set<string>(options.selectedWorlds);
+    for (const id of ["M1", "M2", "M3", "M4", "M5"] as const) {
+      const btn = page.locator(`[data-pick-world="${id}"]`);
+      const pressed = (await btn.getAttribute("aria-pressed")) === "true";
+      if (desired.has(id) !== pressed) {
+        await btn.click();
+      }
+    }
+  }
+
+  await page.click("#startAdventureBtn");
+  await page.waitForSelector("#onboardingModal", { state: "hidden", timeout: 4000 });
+  return { pin: pinDisplay.replace(/\s+/g, "") };
+}
+
+/**
+ * Waits for the manual-continue level transition overlay and clicks Continue.
+ */
+export async function dismissLevelTransition(page: Page): Promise<void> {
+  await page.waitForSelector("#levelTransitionOverlay:not(.is-hidden) [data-transition-continue]", {
+    timeout: 4000,
+  });
+  await page.click("[data-transition-continue]");
+  await page.waitForSelector("#levelTransitionOverlay", { state: "hidden", timeout: 4000 });
 }

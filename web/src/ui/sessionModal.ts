@@ -1,20 +1,41 @@
 /**
- * Stage-scoped identification and SHA-256-verified `.zip` resume modal overlay.
+ * Stage-scoped identification, encrypted local recovery unlock (never
+ * auto-resumed), and SHA-256 + PIN-verified `.zip` resume modal overlay.
  *
  * Keeps `#stageLayout` inert while visible and preserves header/footer interactivity.
  */
 
-import { LEVELS, TOTAL_LEVELS, TOTAL_MAX_STARS } from "../../../shared/curriculumManifest";
+import {
+  ALL_WORLD_IDS,
+  formatWorldLabel,
+  getMaxStarsForWorlds,
+  getSelectedLevels,
+  normalizeSelectedWorlds,
+} from "../../../shared/curriculumManifest";
+import { normalizePinInput, verifySessionPin } from "../domain/sessionPin";
 import { validateStudentProfile } from "../domain/studentIdentity";
 import type { ParsedSaveZip, StudentProfile, SupportedLang } from "../domain/types";
 import { MAX_SAVE_ZIP_BYTES, parseSaveZip, SaveZipError } from "../domain/zipArchiveCodec";
 import { renderFlagSelectorHtml, type I18nStore } from "../i18n/i18nStore";
 import { pickRandomPlaceholderName, type PlaceholderIdentity } from "../i18n/placeholderNames";
+import {
+  clearLocalRecoveryVault,
+  readRecoveryMetadata,
+  unlockLocalRecoveryVault,
+  type LocalRecoveryPayload,
+  type RecoveryVaultMetadata,
+  type RecoveryVaultSessionKey,
+} from "../session/localRecoveryVault";
 import { escapeHtml } from "./html";
 
 export type SessionStartResult =
   | { readonly mode: "new"; readonly student: StudentProfile }
-  | { readonly mode: "resume"; readonly saved: ParsedSaveZip };
+  | { readonly mode: "resume"; readonly saved: ParsedSaveZip; readonly pin: string | null }
+  | {
+      readonly mode: "recover";
+      readonly payload: LocalRecoveryPayload;
+      readonly vaultKey: RecoveryVaultSessionKey;
+    };
 
 export function mountSessionModal(
   stageHost: HTMLElement,
@@ -71,7 +92,12 @@ export function mountSessionModal(
         </aside>
 
         <div class="session-form-pane">
+          <div id="recoveryNoticeBanner" class="recovery-banner-notice is-hidden" role="status"></div>
+
           <div class="tab-bar" role="tablist">
+            <button type="button" class="tab-btn is-hidden" data-tab="recover" role="tab" aria-selected="false" data-i18n="tab_recover_game">
+              ${escapeHtml(i18n.t("tab_recover_game"))}
+            </button>
             <button type="button" class="tab-btn is-active" data-tab="new" role="tab" aria-selected="true" data-i18n="tab_new_game">
               ${escapeHtml(i18n.t("tab_new_game"))}
             </button>
@@ -105,10 +131,40 @@ export function mountSessionModal(
             </div>
             <div class="info-box" data-i18n="resume_drop_hint">${escapeHtml(i18n.t("resume_drop_hint"))}</div>
             <div id="resumePreview" class="resume-preview is-hidden"></div>
+            <div id="resumePinGroup" class="field-group is-hidden">
+              <label for="resumePinInput"><span data-i18n="label_session_pin">${escapeHtml(i18n.t("label_session_pin"))}</span> <span class="req">*</span></label>
+              <input id="resumePinInput" type="password" inputmode="numeric" maxlength="12" autocomplete="off" />
+            </div>
             <button type="button" class="btn btn-primary btn-block" id="startResumeBtn" disabled data-i18n="btn_resume_game">
               ${escapeHtml(i18n.t("btn_resume_game"))}
             </button>
           </div>
+
+          <form id="recoverSessionForm" class="modal-form is-hidden" autocomplete="off">
+            <p class="session-info-text" data-i18n="recover_intro">${escapeHtml(i18n.t("recover_intro"))}</p>
+            <div class="field-group">
+              <label for="recoverFirstName"><span data-i18n="label_first_name">${escapeHtml(i18n.t("label_first_name"))}</span> <span class="req">*</span></label>
+              <input id="recoverFirstName" type="text" required maxlength="60" />
+            </div>
+            <div class="field-group">
+              <label for="recoverLastName"><span data-i18n="label_last_name">${escapeHtml(i18n.t("label_last_name"))}</span> <span class="req">*</span></label>
+              <input id="recoverLastName" type="text" required maxlength="80" />
+            </div>
+            <div class="field-group">
+              <label for="recoverGroup"><span data-i18n="label_group">${escapeHtml(i18n.t("label_group"))}</span> <span id="recoverGroupHint" class="opt"></span></label>
+              <input id="recoverGroup" type="text" maxlength="40" />
+            </div>
+            <div class="field-group">
+              <label for="recoverPinInput"><span data-i18n="label_session_pin">${escapeHtml(i18n.t("label_session_pin"))}</span> <span class="req">*</span></label>
+              <input id="recoverPinInput" type="password" inputmode="numeric" maxlength="12" required autocomplete="off" />
+            </div>
+            <button type="submit" class="btn btn-primary btn-block" id="startRecoverBtn" data-i18n="btn_recover_game">
+              ${escapeHtml(i18n.t("btn_recover_game"))}
+            </button>
+            <button type="button" class="btn btn-secondary btn-block btn-sm" id="discardRecoveryBtn" data-i18n="btn_discard_recovery">
+              ${escapeHtml(i18n.t("btn_discard_recovery"))}
+            </button>
+          </form>
 
           <p id="sessionModalError" class="form-error is-hidden" role="alert"></p>
         </div>
@@ -119,19 +175,33 @@ export function mountSessionModal(
   stageHost.appendChild(overlay);
   i18n.bindFlagButtons(overlay);
 
+  const modalCard = overlay.querySelector<HTMLDivElement>(".modal-card--session")!;
+  const tabBar = overlay.querySelector<HTMLDivElement>(".tab-bar")!;
   const tabBtns = overlay.querySelectorAll<HTMLButtonElement>(".tab-btn");
+  const recoverTabBtn = overlay.querySelector<HTMLButtonElement>('.tab-btn[data-tab="recover"]')!;
+  const recoveryNoticeBanner = overlay.querySelector<HTMLDivElement>("#recoveryNoticeBanner")!;
   const newForm = overlay.querySelector<HTMLFormElement>("#newSessionForm")!;
   const resumePane = overlay.querySelector<HTMLDivElement>("#resumeSessionPane")!;
+  const recoverForm = overlay.querySelector<HTMLFormElement>("#recoverSessionForm")!;
   const firstNameInput = overlay.querySelector<HTMLInputElement>("#studentFirstName")!;
   const lastNameInput = overlay.querySelector<HTMLInputElement>("#studentLastName")!;
   const groupInput = overlay.querySelector<HTMLInputElement>("#studentGroup")!;
   const zipInput = overlay.querySelector<HTMLInputElement>("#resumeZipInput")!;
   const resumePreview = overlay.querySelector<HTMLDivElement>("#resumePreview")!;
+  const resumePinGroup = overlay.querySelector<HTMLDivElement>("#resumePinGroup")!;
+  const resumePinInput = overlay.querySelector<HTMLInputElement>("#resumePinInput")!;
   const startResumeBtn = overlay.querySelector<HTMLButtonElement>("#startResumeBtn")!;
+  const recoverFirstNameInput = overlay.querySelector<HTMLInputElement>("#recoverFirstName")!;
+  const recoverLastNameInput = overlay.querySelector<HTMLInputElement>("#recoverLastName")!;
+  const recoverGroupInput = overlay.querySelector<HTMLInputElement>("#recoverGroup")!;
+  const recoverGroupHint = overlay.querySelector<HTMLSpanElement>("#recoverGroupHint")!;
+  const recoverPinInput = overlay.querySelector<HTMLInputElement>("#recoverPinInput")!;
+  const discardRecoveryBtn = overlay.querySelector<HTMLButtonElement>("#discardRecoveryBtn")!;
   const errorEl = overlay.querySelector<HTMLParagraphElement>("#sessionModalError")!;
 
   let currentPlaceholder: PlaceholderIdentity | undefined;
   let parsedResume: ParsedSaveZip | null = null;
+  let activeRecoveryMeta: RecoveryVaultMetadata | null = null;
 
   const setError = (msg: string) => {
     if (!msg) {
@@ -143,34 +213,98 @@ export function mountSessionModal(
     }
   };
 
+  const switchTab = (target: "new" | "resume" | "recover") => {
+    tabBtns.forEach((b) => {
+      const active = b.dataset.tab === target;
+      b.classList.toggle("is-active", active);
+      b.setAttribute("aria-selected", String(active));
+    });
+    newForm.classList.toggle("is-hidden", target !== "new");
+    resumePane.classList.toggle("is-hidden", target !== "resume");
+    recoverForm.classList.toggle("is-hidden", target !== "recover");
+    setError("");
+  };
+
   const refreshPlaceholders = () => {
     const picked = pickRandomPlaceholderName(i18n.getLang(), Math.random, currentPlaceholder);
     currentPlaceholder = picked;
     firstNameInput.placeholder = i18n.t("placeholder_example", { value: picked.firstName });
     lastNameInput.placeholder = i18n.t("placeholder_example", { value: picked.lastName });
     groupInput.placeholder = i18n.t("placeholder_group");
+    recoverFirstNameInput.placeholder = i18n.t("placeholder_example", { value: picked.firstName });
+    recoverLastNameInput.placeholder = i18n.t("placeholder_example", { value: picked.lastName });
+    recoverGroupInput.placeholder = i18n.t("placeholder_group");
+    resumePinInput.placeholder = i18n.t("placeholder_session_pin");
+    recoverPinInput.placeholder = i18n.t("placeholder_session_pin");
+  };
+
+  const renderRecoveryMeta = (autoSelectRecoverTab = false) => {
+    const hasMeta = Boolean(activeRecoveryMeta);
+    modalCard.classList.toggle("has-recovery", hasMeta);
+    tabBar.classList.toggle("has-three-tabs", hasMeta);
+
+    if (!activeRecoveryMeta) {
+      recoveryNoticeBanner.classList.add("is-hidden");
+      recoveryNoticeBanner.textContent = "";
+      recoverTabBtn.classList.add("is-hidden");
+      if (!recoverForm.classList.contains("is-hidden")) {
+        switchTab("new");
+      }
+      return;
+    }
+    const minsAgo = Math.max(0, Math.round((Date.now() - activeRecoveryMeta.savedAtMs) / 60_000));
+    recoveryNoticeBanner.textContent = i18n.t("recover_notice_banner", {
+      initials: activeRecoveryMeta.initials,
+      mins: minsAgo,
+    });
+    recoveryNoticeBanner.classList.remove("is-hidden");
+    recoverTabBtn.classList.remove("is-hidden");
+    recoverGroupHint.textContent = activeRecoveryMeta.hasGroup
+      ? i18n.t("recover_group_was_set")
+      : i18n.t("label_optional");
+
+    if (autoSelectRecoverTab) {
+      switchTab("recover");
+      if (!overlay.classList.contains("is-hidden")) {
+        recoverFirstNameInput.focus();
+      }
+    }
+  };
+
+  const refreshRecoveryAvailability = async (autoSelectRecoverTab = false) => {
+    activeRecoveryMeta = await readRecoveryMetadata();
+    renderRecoveryMeta(autoSelectRecoverTab);
   };
 
   const renderResumePreview = () => {
     if (!parsedResume) return;
-    const { student, savedAtIso, lang, levels } = parsedResume.state;
+    const { student, savedAtIso, lang, levels, selectedWorlds } = parsedResume.state;
     const detectedLang: SupportedLang = lang === "en" || lang === "fr" ? lang : "es";
+    const activeUiLang = i18n.getLang();
     const langLabel = i18n.t(
       detectedLang === "en" ? "lang_name_en" : detectedLang === "fr" ? "lang_name_fr" : "lang_name_es",
     );
-    const totalStars = LEVELS.reduce((sum, entry) => sum + levels[entry.id].bestStars, 0);
-    const clearedLevels = LEVELS.filter((entry) => levels[entry.id].bestStars >= 1).length;
+    const chosenWorlds = normalizeSelectedWorlds(selectedWorlds);
+    const selectedLevels = getSelectedLevels(chosenWorlds);
+    const totalStars = selectedLevels.reduce((sum, entry) => sum + levels[entry.id].bestStars, 0);
+    const maxStars = getMaxStarsForWorlds(chosenWorlds);
+    const clearedLevels = selectedLevels.filter((entry) => levels[entry.id].bestStars >= 1).length;
+    const worldsSummaryText =
+      chosenWorlds.length === ALL_WORLD_IDS.length
+        ? i18n.t("resume_worlds_all")
+        : chosenWorlds.map((w) => formatWorldLabel(w, activeUiLang)).join(", ");
     const groupText = student.group ? ` (${student.group})` : "";
 
     resumePreview.innerHTML = `
       <div><strong>${escapeHtml(i18n.t("resume_verified"))}</strong></div>
       <div>${escapeHtml(i18n.t("resume_student"))} <span data-resume-student></span></div>
+      <div>${escapeHtml(i18n.t("resume_worlds_label"))} <strong>${escapeHtml(worldsSummaryText)}</strong></div>
       <div>${escapeHtml(i18n.t("resume_progress"))} <strong>${escapeHtml(
         i18n.t("resume_progress_value", {
           stars: totalStars,
-          maxStars: TOTAL_MAX_STARS,
+          maxStars,
           cleared: clearedLevels,
-          totalLevels: TOTAL_LEVELS,
+          totalLevels: selectedLevels.length,
         }),
       )}</strong></div>
       <div>${escapeHtml(i18n.t("resume_lang"))} <strong>${escapeHtml(langLabel)}</strong></div>
@@ -183,22 +317,18 @@ export function mountSessionModal(
   };
 
   refreshPlaceholders();
+  void refreshRecoveryAvailability(true);
+
   i18n.subscribe(() => {
     refreshPlaceholders();
+    renderRecoveryMeta(false);
     renderResumePreview();
   });
 
   tabBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
-      const target = btn.dataset.tab;
-      tabBtns.forEach((b) => {
-        const active = b.dataset.tab === target;
-        b.classList.toggle("is-active", active);
-        b.setAttribute("aria-selected", String(active));
-      });
-      newForm.classList.toggle("is-hidden", target !== "new");
-      resumePane.classList.toggle("is-hidden", target !== "resume");
-      setError("");
+      const target = btn.dataset.tab as "new" | "resume" | "recover" | undefined;
+      if (target) switchTab(target);
     });
   });
 
@@ -220,9 +350,9 @@ export function mountSessionModal(
       return;
     }
     setError("");
-    onStart({ mode: "new", student: check.profile });
     overlay.classList.add("is-hidden");
     setStageBlocked(false);
+    onStart({ mode: "new", student: check.profile });
   });
 
   zipInput.addEventListener("change", async () => {
@@ -231,6 +361,8 @@ export function mountSessionModal(
     startResumeBtn.disabled = true;
     resumePreview.classList.add("is-hidden");
     resumePreview.textContent = "";
+    resumePinGroup.classList.add("is-hidden");
+    resumePinInput.value = "";
 
     const file = zipInput.files?.[0];
     if (!file) return;
@@ -252,6 +384,10 @@ export function mountSessionModal(
       }
       renderResumePreview();
       resumePreview.classList.remove("is-hidden");
+      if (parsed.state.pinAuth) {
+        resumePinGroup.classList.remove("is-hidden");
+        resumePinInput.focus();
+      }
       startResumeBtn.disabled = false;
     } catch (err) {
       const msg =
@@ -266,10 +402,77 @@ export function mountSessionModal(
 
   startResumeBtn.addEventListener("click", () => {
     if (!parsedResume) return;
+    let verifiedPin: string | null = null;
+    if (parsedResume.state.pinAuth) {
+      const norm = normalizePinInput(resumePinInput.value);
+      if (!norm) {
+        setError(i18n.t("err_pin_required"));
+        resumePinInput.focus();
+        return;
+      }
+      if (!verifySessionPin(parsedResume.state.student, norm, parsedResume.state.pinAuth)) {
+        setError(i18n.t("err_pin_invalid"));
+        resumePinInput.select();
+        return;
+      }
+      verifiedPin = norm;
+      resumePinInput.value = "";
+    }
     setError("");
-    onStart({ mode: "resume", saved: parsedResume });
     overlay.classList.add("is-hidden");
     setStageBlocked(false);
+    onStart({ mode: "resume", saved: parsedResume, pin: verifiedPin });
+  });
+
+  recoverForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const check = validateStudentProfile({
+      firstName: recoverFirstNameInput.value,
+      lastName: recoverLastNameInput.value,
+      group: recoverGroupInput.value,
+    });
+    if (!check.valid) {
+      setError(
+        i18n.t(
+          check.errorCode === "missing_first_name"
+            ? "err_missing_first_name"
+            : "err_missing_last_name",
+        ),
+      );
+      return;
+    }
+    const normPin = normalizePinInput(recoverPinInput.value);
+    if (!normPin) {
+      setError(i18n.t("err_pin_required"));
+      recoverPinInput.focus();
+      return;
+    }
+    setError("");
+    void unlockLocalRecoveryVault(check.profile, normPin).then((unlocked) => {
+      if (!unlocked) {
+        setError(i18n.t("err_recover_failed"));
+        recoverPinInput.select();
+        return;
+      }
+      recoverFirstNameInput.value = "";
+      recoverLastNameInput.value = "";
+      recoverGroupInput.value = "";
+      recoverPinInput.value = "";
+      overlay.classList.add("is-hidden");
+      setStageBlocked(false);
+      onStart({ mode: "recover", payload: unlocked.payload, vaultKey: unlocked.vaultKey });
+    });
+  });
+
+  discardRecoveryBtn.addEventListener("click", () => {
+    void clearLocalRecoveryVault().then(async () => {
+      recoverFirstNameInput.value = "";
+      recoverLastNameInput.value = "";
+      recoverGroupInput.value = "";
+      recoverPinInput.value = "";
+      await refreshRecoveryAvailability();
+      switchTab("new");
+    });
   });
 
   return {
@@ -278,6 +481,7 @@ export function mountSessionModal(
       overlay.classList.remove("is-hidden");
       setStageBlocked(true);
       firstNameInput.focus();
+      void refreshRecoveryAvailability(true);
     },
     close: () => {
       overlay.classList.add("is-hidden");

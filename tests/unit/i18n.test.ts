@@ -79,4 +79,21 @@ describe("i18n (translations and placeholderNames)", () => {
     expect(t("en", "zip_filename_prefix")).toBe("Learn_DB");
     expect(t("fr", "zip_filename_prefix")).toBe("Apprendre_BD");
   });
+
+  test("session_info_goals_body covers relational SQL, NoSQL, progression, and WIP scope in all locales", () => {
+    expect(TRANSLATIONS.es.session_info_goals_body).toMatch(/relacionales.*SQL/i);
+    expect(TRANSLATIONS.es.session_info_goals_body).toMatch(/NoSQL/i);
+    expect(TRANSLATIONS.es.session_info_goals_body).toMatch(/novato a avanzado/i);
+    expect(TRANSLATIONS.es.session_info_goals_body).toMatch(/no está todo implementado/i);
+
+    expect(TRANSLATIONS.en.session_info_goals_body).toMatch(/relational.*SQL/i);
+    expect(TRANSLATIONS.en.session_info_goals_body).toMatch(/NoSQL/i);
+    expect(TRANSLATIONS.en.session_info_goals_body).toMatch(/beginner to advanced/i);
+    expect(TRANSLATIONS.en.session_info_goals_body).toMatch(/not everything is implemented yet/i);
+
+    expect(TRANSLATIONS.fr.session_info_goals_body).toMatch(/relationnelles.*SQL/i);
+    expect(TRANSLATIONS.fr.session_info_goals_body).toMatch(/NoSQL/i);
+    expect(TRANSLATIONS.fr.session_info_goals_body).toMatch(/débutant à avancé/i);
+    expect(TRANSLATIONS.fr.session_info_goals_body).toMatch(/pas encore implémenté/i);
+  });
 });

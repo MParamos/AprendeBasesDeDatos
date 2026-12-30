@@ -3,6 +3,7 @@
  * grader (`/corrector`). Keeps key parity strictly enforced by unit tests.
  */
 
+import { formatWorldLabel } from "../../../shared/curriculumManifest";
 import type {
   BatchExportLabels,
   GradedSubmissionError,
@@ -31,7 +32,7 @@ const ES = {
   kpi_alerts: "Con alertas",
   kpi_alerts_sub: "Integridad o indicios de copia",
   kpi_avg_grade: "Nota media",
-  kpi_avg_sub: "50 % ★ + 50 % hitos retos",
+  kpi_avg_sub: "Regla de tres sobre ★ posibles",
   toolbar_aria: "Controles del lote",
   filter_group_aria: "Filtrar entregas",
   filter_all: "Todos ({count})",
@@ -83,6 +84,7 @@ const ES = {
   inspector_notes_placeholder: "Añade observaciones para este alumno...",
   inspector_no_sql: "Sin sentencias SQL en este intento.",
   inspector_resumed_meta: "Sesiones reanudadas: {count} · Idioma: {lang}",
+  inspector_selected_worlds: "Mundos elegidos: {worlds}",
   mode_initial: "inicial",
   mode_improve: "mejora",
   mode_branch_reset: "reset rama",
@@ -97,10 +99,17 @@ const ES = {
   toast_labels_error: "No se pudo leer el JSON de etiquetas docentes.",
   toast_cleared: "Lote limpiado de la memoria RAM.",
   warn_integrity_mismatch: "Hash SHA-256 inválido: el .zip fue modificado tras guardarse.",
+  warn_snapshot_mismatch: "Verificación SQLite fallida: {detail}.",
   warn_zero_history_with_progress:
     "Hay progreso SQL o hitos completados sin sentencias en historial_sql.log.",
   warn_fast_completion:
     "Ritmo anómalo: {levels} niveles SQL en {duration} con {commands} sentencia(s).",
+  warn_fast_concept_completion:
+    "Mundo 1 completado demasiado rápido: {stars} ★ en {duration}.",
+  warn_excessive_retries:
+    "Reintentos excesivos en {level}: {count} intento(s) registrado(s).",
+  warn_suspiciously_perfect_sql:
+    "Recorrido SQL sin fallos sospechosamente rápido: {levels} niveles, 0 errores, 0 pistas y 0 reintentos en {duration}.",
   warn_high_paste_ratio: "Alto % de pegado externo: {pct}% ({chars} caracteres).",
   warn_signature_name_mismatch:
     "Las firmas en retos (N15/N19/N23/N28) no coinciden con el nombre/apellidos del alumno.",
@@ -148,7 +157,7 @@ const EN: Record<CorrectorTranslationKey, string> = {
   kpi_alerts: "Flagged alerts",
   kpi_alerts_sub: "Integrity or copy signals",
   kpi_avg_grade: "Mean grade",
-  kpi_avg_sub: "50% ★ + 50% challenge milestones",
+  kpi_avg_sub: "Rule of three on possible ★",
   toolbar_aria: "Batch toolbar",
   filter_group_aria: "Filter submissions",
   filter_all: "All ({count})",
@@ -200,6 +209,7 @@ const EN: Record<CorrectorTranslationKey, string> = {
   inspector_notes_placeholder: "Add remarks for this student...",
   inspector_no_sql: "No SQL statements recorded in this attempt.",
   inspector_resumed_meta: "Resumed sessions: {count} · Language: {lang}",
+  inspector_selected_worlds: "Selected worlds: {worlds}",
   mode_initial: "initial",
   mode_improve: "improve",
   mode_branch_reset: "branch reset",
@@ -214,10 +224,17 @@ const EN: Record<CorrectorTranslationKey, string> = {
   toast_labels_error: "Could not parse the teacher labels JSON file.",
   toast_cleared: "Batch cleared from browser RAM.",
   warn_integrity_mismatch: "Invalid SHA-256 digest: .zip was altered after saving.",
+  warn_snapshot_mismatch: "SQLite snapshot verification failed: {detail}.",
   warn_zero_history_with_progress:
     "SQL progress or milestones exist with zero statements in historial_sql.log.",
   warn_fast_completion:
     "Unusual pace: {levels} SQL levels in {duration} with {commands} statement(s).",
+  warn_fast_concept_completion:
+    "World 1 cleared unusually fast: {stars} ★ in {duration}.",
+  warn_excessive_retries:
+    "Excessive retries on {level}: {count} attempt(s) recorded.",
+  warn_suspiciously_perfect_sql:
+    "Suspiciously flawless SQL run: {levels} levels, 0 errors, 0 hints, and 0 retries in {duration}.",
   warn_high_paste_ratio: "High external paste ratio: {pct}% ({chars} chars).",
   warn_signature_name_mismatch:
     "Challenge signature samples (N15/N19/N23/N28) do not match student name tokens.",
@@ -263,7 +280,7 @@ const FR: Record<CorrectorTranslationKey, string> = {
   kpi_alerts: "Avec alertes",
   kpi_alerts_sub: "Intégrité ou indices de copie",
   kpi_avg_grade: "Moyenne",
-  kpi_avg_sub: "50 % ★ + 50 % jalons défis",
+  kpi_avg_sub: "Règle de trois sur les ★ possibles",
   toolbar_aria: "Barre d'outils du lot",
   filter_group_aria: "Filtrer les rendus",
   filter_all: "Tous ({count})",
@@ -315,6 +332,7 @@ const FR: Record<CorrectorTranslationKey, string> = {
   inspector_notes_placeholder: "Ajoutez des remarques pour cet élève...",
   inspector_no_sql: "Aucune requête SQL dans cette tentative.",
   inspector_resumed_meta: "Reprises : {count} · Langue : {lang}",
+  inspector_selected_worlds: "Mondes choisis : {worlds}",
   mode_initial: "initiale",
   mode_improve: "amélioration",
   mode_branch_reset: "reset branche",
@@ -329,10 +347,17 @@ const FR: Record<CorrectorTranslationKey, string> = {
   toast_labels_error: "Fichier JSON d'étiquettes invalide.",
   toast_cleared: "Lot effacé de la mémoire vive.",
   warn_integrity_mismatch: "Empreinte SHA-256 invalide : le .zip a été modifié.",
+  warn_snapshot_mismatch: "Vérification SQLite échouée : {detail}.",
   warn_zero_history_with_progress:
     "Progression SQL présente sans requêtes dans historial_sql.log.",
   warn_fast_completion:
     "Rythme inhabituel : {levels} niveaux SQL en {duration} avec {commands} requête(s).",
+  warn_fast_concept_completion:
+    "Monde 1 terminé anormalement vite : {stars} ★ en {duration}.",
+  warn_excessive_retries:
+    "Tentatives excessives sur {level} : {count} essai(s) enregistré(s).",
+  warn_suspiciously_perfect_sql:
+    "Parcours SQL parfait suspect : {levels} niveaux, 0 erreur, 0 indice et 0 réessai en {duration}.",
   warn_high_paste_ratio: "Taux de collage externe élevé : {pct}% ({chars} car.).",
   warn_signature_name_mismatch:
     "Les signatures (N15/N19/N23/N28) ne correspondent pas au nom de l'élève.",
@@ -393,11 +418,11 @@ export function buildCorrectorExportLabels(lang: SupportedLang): BatchExportLabe
     colGroup: tCorrector(lang, "csv_col_group"),
     colIntegrity: tCorrector(lang, "csv_col_integrity"),
     colTotalStars: tCorrector(lang, "csv_col_total_stars"),
-    colM1: "M1",
-    colM2: "M2",
-    colM3: "M3",
-    colM4: "M4",
-    colM5: "M5",
+    colM1: formatWorldLabel("M1", lang),
+    colM2: formatWorldLabel("M2", lang),
+    colM3: formatWorldLabel("M3", lang),
+    colM4: formatWorldLabel("M4", lang),
+    colM5: formatWorldLabel("M5", lang),
     colN15: "N15",
     colN19: "N19",
     colN23: "N23",

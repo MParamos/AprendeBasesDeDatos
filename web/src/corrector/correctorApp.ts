@@ -9,6 +9,7 @@ import {
   exportTeacherLabelsJson,
   parseTeacherLabelsJson,
 } from "../domain/batchGrader";
+import { verifySqliteSnapshotBytes } from "../engine/sqliteSnapshotVerifier";
 import { I18nStore, renderFlagSelectorHtml } from "../i18n/i18nStore";
 import { mountFooter } from "../ui/footer";
 import {
@@ -51,7 +52,9 @@ function bootstrapCorrector(): void {
   const i18n = new I18nStore(window.location.search, {
     pageTitle: (lang) => tCorrector(lang, "page_title"),
   });
-  const controller = new CorrectorController();
+  const controller = new CorrectorController({
+    inspectSnapshot: verifySqliteSnapshotBytes,
+  });
 
   const headerLangEl = document.getElementById("correctorHeaderLang")!;
   const footerEl = document.getElementById("correctorFooter")!;

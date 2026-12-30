@@ -7,7 +7,14 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { unzipSync, zipSync } from "fflate";
 import { WORLD1_LEVELS } from "../../web/src/levels/world1";
-import { assert, completeWorld1Level, runStandaloneSpec, type E2eSpec } from "./helpers";
+import {
+  assert,
+  completeOnboarding,
+  completeWorld1Level,
+  dismissLevelTransition,
+  runStandaloneSpec,
+  type E2eSpec,
+} from "./helpers";
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
@@ -16,6 +23,7 @@ export const phase2ZipResumeSpec: E2eSpec = {
   name: "phase2-zip-resume",
   async run(env) {
     let savedZipPath = "";
+    let sessionPin = "";
 
     // Session 1: Play as Aitor Tilla, record Attempt 1 (2★) + Attempt 2 (3★), and download .zip.
     await env.withTrackedPage(
@@ -26,6 +34,18 @@ export const phase2ZipResumeSpec: E2eSpec = {
         await page.fill("#studentGroup", "1º DAW");
         await page.click("#startNewBtn");
         await page.waitForSelector("#sessionModal", { state: "hidden", timeout: 3000 });
+
+        // Select non-consecutive worlds: Mundo 1 + Mundo 3 (21 + 12 = 33 max stars).
+        const onb = await completeOnboarding(page, { selectedWorlds: ["M1", "M3"] });
+        sessionPin = onb.pin;
+        assert(
+          (await page.locator("#globalStarsBadge").textContent())?.trim() === "★ 0/33",
+          "Global stars badge must reflect selected worlds (★ 0/33)",
+        );
+        assert(
+          (await page.locator(".world-tab-btn").count()) === 2,
+          "Only Mundo 1 and Mundo 3 tabs should appear in world bar",
+        );
 
         // Attempt 1 on N01: 2★ (guide + practice without bonus)
         await completeWorld1Level(page, WORLD1_LEVELS.N01, { withBonus: false });
@@ -38,6 +58,7 @@ export const phase2ZipResumeSpec: E2eSpec = {
         await page.waitForSelector("#levelCelebrationModal:not(.is-hidden)", { timeout: 3000 });
         await page.click("[data-celebration-next]");
         await page.waitForSelector("#levelCelebrationModal", { state: "hidden", timeout: 3000 });
+        await dismissLevelTransition(page);
 
         const [download] = await Promise.all([
           page.waitForEvent("download"),
@@ -88,7 +109,9 @@ export const phase2ZipResumeSpec: E2eSpec = {
         await page.waitForSelector("#resumePreview:not(.is-hidden)", { timeout: 3000 });
         const previewText = (await page.locator("#resumePreview").textContent()) ?? "";
         assert(
-          previewText.includes("Aitor Tilla") && previewText.includes("3/84"),
+          previewText.includes("Aitor Tilla") &&
+            previewText.includes("3/33") &&
+            previewText.includes("Mundo 1, Mundo 3"),
           `Unexpected resume preview text: ${previewText}`,
         );
         assert(
@@ -96,16 +119,35 @@ export const phase2ZipResumeSpec: E2eSpec = {
           "Resume button should enable for a valid signed archive",
         );
 
+        await page.waitForSelector("#resumePinGroup:not(.is-hidden)", { timeout: 3000 });
+        await page.fill("#resumePinInput", "000000");
+        await page.click("#startResumeBtn");
+        await page.waitForSelector("#sessionModalError:not(.is-hidden)", { timeout: 3000 });
+        assert(
+          await page.locator("#sessionModal").isVisible(),
+          "Wrong PIN must block loading the .zip archive",
+        );
+
+        await page.fill("#resumePinInput", sessionPin);
         await page.click("#startResumeBtn");
         await page.waitForSelector("#sessionModal", { state: "hidden", timeout: 3000 });
+        await page.waitForSelector("#onboardingModal.is-hidden", { state: "attached", timeout: 3000 });
+        assert(
+          ((await page.locator(".map-current-label").first().textContent()) ?? "").trim() === "Aitor Tilla",
+          "Map stickman label must show Aitor Tilla after resume",
+        );
 
         assert(
           (await page.locator("#studentBadge").textContent())?.includes("Aitor Tilla"),
           "Student badge did not restore after resume",
         );
         assert(
-          (await page.locator("#globalStarsBadge").textContent())?.trim() === "★ 3/84",
-          "Global stars did not restore to ★ 3/84",
+          (await page.locator("#globalStarsBadge").textContent())?.trim() === "★ 3/33",
+          "Global stars did not restore to ★ 3/33",
+        );
+        assert(
+          (await page.locator(".world-tab-btn").count()) === 2,
+          "Resumed itinerary must keep only Mundo 1 and Mundo 3 visible",
         );
         assert(
           !(await page.locator('#marioMapStrip [data-level-node="N02"]').isDisabled()),

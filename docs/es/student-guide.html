@@ -55,8 +55,9 @@
         <h2>1. Empezar y reanudar tu partida</h2>
         <ul>
           <li><strong>Nueva partida:</strong> introduce tu nombre, apellidos y grupo opcional (por ejemplo, sugerencias humorísticas como <em>Esther Colero</em> o <em>Aitor Tilla</em>).</li>
-          <li><strong>Guardar partida (<code>.zip</code>):</strong> pulsa <strong>Guardar partida (.zip)</strong> en cualquier momento para descargar tu archivo firmado con SHA-256 (<code>Aprende_BD_&lt;Apellidos&gt;_&lt;Nombre&gt;.zip</code>).</li>
-          <li><strong>Continuar otro día:</strong> abre la pestaña <em>Continuar partida (.zip)</em>, carga tu archivo, comprueba el aviso verde SHA-256 y retoma tus tablas, estrellas e intentos exactos.</li>
+          <li><strong>PIN único y recuperación ante accidentes:</strong> al iniciar sesión se genera un PIN único de 6 dígitos que se muestra una sola vez (tras 10 s de confirmación). Tu partida en curso se guarda temporalmente cifrada en <code>IndexedDB</code> para recuperarte ante cierres o recargas accidentales, y se bloquea tras 5 minutos de inactividad.</li>
+          <li><strong>Guardar partida (<code>.zip</code>):</strong> pulsa <strong>Guardar partida (.zip)</strong> en cualquier momento (o en la transición de nivel) para descargar tu archivo firmado con SHA-256 (<code>Aprende_BD_&lt;Apellidos&gt;_&lt;Nombre&gt;.zip</code>). Guárdalo fuera del ordenador del aula (nube o correo): es la única garantía si el equipo se apaga.</li>
+          <li><strong>Continuar otro día:</strong> abre la pestaña <em>Continuar partida (.zip)</em>, carga tu archivo, introduce tu PIN único, comprueba el aviso verde SHA-256 y retoma tus tablas, estrellas e intentos exactos.</li>
         </ul>
         <h2>2. Rúbrica de estrellas (1★ / 2★ / 3★)</h2>
         <div class="table-wrap"><table><thead><tr><th>Tipo de pantalla</th><th>1 ★ (Superada)</th><th>2 ★ (Dominada)</th><th>3 ★ (Perfecta)</th></tr></thead><tbody>

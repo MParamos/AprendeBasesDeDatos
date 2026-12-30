@@ -52,11 +52,11 @@
       <main class="content-body">
 <h1>Mentions légales et confidentialité</h1>
         <p class="lead">Architecture zéro-backend pensée pour la salle de classe sous licence GNU GPLv3 transparente.</p>
-        <h2>Politique de confidentialité (100 % RAM)</h2>
+        <h2>Politique de confidentialité (zéro serveur, récupération chiffrée temporaire)</h2>
         <ul>
           <li>Aucun compte utilisateur, aucune base serveur et aucun formulaire transmis par le réseau.</li>
-          <li>Les noms, classes, requêtes SQL, instantanés et analyses <code>/corrector</code> restent exclusivement en mémoire vive du navigateur et disparaissent à la fermeture de l'onglet.</li>
-          <li>Zéro cookie de suivi, zéro <code>localStorage</code>, zéro <code>sessionStorage</code> et zéro <code>IndexedDB</code> pour des données personnelles.</li>
+          <li>Pendant la partie, une copie temporaire est stockée dans <code>IndexedDB</code>, chiffrée via Web Crypto (<code>PBKDF2</code> + <code>AES-GCM</code>) avec prénom, nom, classe éventuelle et un code PIN unique à 6 chiffres (jamais reprise automatiquement ; expire après 90 min ou changement de jour ; verrouillage après 5 min d'inactivité). Le correcteur (<code>/corrector</code>) reste 100 % en RAM.</li>
+          <li>Zéro cookie de suivi, zéro <code>localStorage</code> et zéro <code>sessionStorage</code> pour des données personnelles. Seul le fichier <code>.zip</code> conservé hors du poste (cloud ou e-mail) garantit la sauvegarde après extinction.</li>
           <li><strong>Mesure anonyme optionnelle :</strong> le proxy inverse peut injecter Umami auto-hébergé sans cookie (<code>stats.miguelparamos.es</code>) pour comptabiliser uniquement des pages vues anonymes.</li>
         </ul>
         <h2>Clause de non-garantie GNU GPLv3</h2>

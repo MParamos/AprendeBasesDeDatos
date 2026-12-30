@@ -5,13 +5,14 @@
 
 import {
   LEVELS,
-  TOTAL_CHALLENGE_MILESTONES,
-  TOTAL_LEVELS,
-  TOTAL_MAX_STARS,
-  WORLDS,
+  formatWorldLabel,
   getLevelsForWorld,
+  getMaxStarsForWorlds,
+  getSelectedLevels,
+  getWorldById,
+  normalizeSelectedWorlds,
 } from "../../../shared/curriculumManifest";
-import { computeCourseGrade } from "./starsEvaluator";
+import { computeStarsRuleOfThreeGrade } from "./starsEvaluator";
 import type {
   LevelId,
   LevelProgressState,
@@ -29,6 +30,7 @@ interface ReportLocaleStrings {
   readonly labelStart: string;
   readonly labelSaved: string;
   readonly labelResumedCount: string;
+  readonly labelSelectedWorlds: string;
   readonly labelPrivacy: string;
   readonly privacyValue: string;
   readonly summaryHeading: string;
@@ -66,6 +68,7 @@ const LOCALE: Readonly<Record<SupportedLang, ReportLocaleStrings>> = {
     labelStart: "Inicio de sesión:",
     labelSaved: "Guardado:",
     labelResumedCount: "Sesiones reanudadas:",
+    labelSelectedWorlds: "Mundos seleccionados:",
     labelPrivacy: "Privacidad:",
     privacyValue: "Generado 100 % en la RAM del navegador (cero backend).",
     summaryHeading: "1. RESUMEN GLOBAL",
@@ -105,6 +108,7 @@ const LOCALE: Readonly<Record<SupportedLang, ReportLocaleStrings>> = {
     labelStart: "Session started:",
     labelSaved: "Saved at:",
     labelResumedCount: "Resumed sessions:",
+    labelSelectedWorlds: "Selected worlds:",
     labelPrivacy: "Privacy:",
     privacyValue: "Generated 100% inside browser RAM (zero backend).",
     summaryHeading: "1. GLOBAL SUMMARY",
@@ -144,6 +148,7 @@ const LOCALE: Readonly<Record<SupportedLang, ReportLocaleStrings>> = {
     labelStart: "Début de session :",
     labelSaved: "Sauvegardé le :",
     labelResumedCount: "Sessions reprises :",
+    labelSelectedWorlds: "Mondes sélectionnés :",
     labelPrivacy: "Confidentialité :",
     privacyValue: "Généré 100 % en mémoire vive du navigateur (zéro backend).",
     summaryHeading: "1. RÉSUMÉ GLOBAL",
@@ -182,10 +187,11 @@ function flattenSqlLine(sql: string): string {
 }
 
 function countBestChallengeMilestones(
+  selectedLevels: readonly (typeof LEVELS)[number][],
   levels: Readonly<Record<LevelId, LevelProgressState>>,
 ): number {
   let total = 0;
-  for (const level of LEVELS) {
+  for (const level of selectedLevels) {
     if (level.kind !== "challenge") continue;
     const state = levels[level.id];
     let best = 0;
@@ -243,6 +249,7 @@ export interface FormatDeliveryReportParams {
   readonly resumedSessions: readonly ResumedSessionSpan[];
   readonly levels: Readonly<Record<LevelId, LevelProgressState>>;
   readonly telemetry: SessionTelemetry;
+  readonly selectedWorlds?: readonly import("../../../shared/curriculumManifest").WorldId[];
 }
 
 /**
@@ -251,10 +258,14 @@ export interface FormatDeliveryReportParams {
 export function formatDeliveryReport(params: FormatDeliveryReportParams): string {
   const loc = LOCALE[params.lang];
   const fullName = `${params.student.firstName.trim()} ${params.student.lastName.trim()}`.trim();
-  const totalBestStars = LEVELS.reduce((sum, lvl) => sum + params.levels[lvl.id].bestStars, 0);
-  const clearedLevels = LEVELS.filter((lvl) => params.levels[lvl.id].bestStars >= 1).length;
-  const challengeMilestones = countBestChallengeMilestones(params.levels);
-  const grade = computeCourseGrade(totalBestStars, challengeMilestones);
+  const chosenWorlds = normalizeSelectedWorlds(params.selectedWorlds);
+  const selectedLevels = getSelectedLevels(chosenWorlds);
+  const totalBestStars = selectedLevels.reduce((sum, lvl) => sum + params.levels[lvl.id].bestStars, 0);
+  const maxPossibleStars = getMaxStarsForWorlds(chosenWorlds);
+  const clearedLevels = selectedLevels.filter((lvl) => params.levels[lvl.id].bestStars >= 1).length;
+  const challengeMilestones = countBestChallengeMilestones(selectedLevels, params.levels);
+  const maxChallengeMilestones = selectedLevels.reduce((sum, lvl) => sum + lvl.milestoneCount, 0);
+  const grade = computeStarsRuleOfThreeGrade(totalBestStars, maxPossibleStars);
 
   const metaLine = (label: string, val: string) => `${label.padEnd(24, " ")}${val}`;
 
@@ -265,14 +276,19 @@ export function formatDeliveryReport(params: FormatDeliveryReportParams): string
           (span, idx) => `  ${idx + 1}. saved=${span.savedAtIso} -> resumed=${span.resumedAtIso}`,
         );
 
-  const worldLines = WORLDS.map((world) => {
+  const worldLines = chosenWorlds.map((worldId) => {
+    const world = getWorldById(worldId);
     const worldLevels = getLevelsForWorld(world.id);
     const earned = worldLevels.reduce((sum, l) => sum + params.levels[l.id].bestStars, 0);
-    return `  ${world.id} · ${world.title[params.lang]}: ${earned}/${world.maxStars} ★`;
+    return `  ${formatWorldLabel(world.id, params.lang)} · ${world.title[params.lang]}: ${earned}/${world.maxStars} ★`;
   });
 
+  const selectedWorldsText = chosenWorlds
+    .map((worldId) => formatWorldLabel(worldId, params.lang))
+    .join(", ");
+
   const levelSections: string[] = [];
-  for (const level of LEVELS) {
+  for (const level of selectedLevels) {
     const state = params.levels[level.id];
     const lockTag = state.unlocked ? "" : ` [${loc.lockedLabel}]`;
     levelSections.push(
@@ -338,16 +354,17 @@ export function formatDeliveryReport(params: FormatDeliveryReportParams): string
     metaLine(loc.labelStart, params.sessionStartedAtIso),
     metaLine(loc.labelSaved, params.savedAtIso),
     metaLine(loc.labelResumedCount, String(params.resumedSessions.length)),
+    metaLine(loc.labelSelectedWorlds, selectedWorldsText),
     metaLine(loc.labelPrivacy, loc.privacyValue),
     "",
     "----------------------------------------------------------------------",
     loc.summaryHeading,
     "----------------------------------------------------------------------",
-    metaLine(loc.starsLabel, `${totalBestStars}/${TOTAL_MAX_STARS}`),
-    metaLine(loc.levelsClearedLabel, `${clearedLevels}/${TOTAL_LEVELS}`),
+    metaLine(loc.starsLabel, `${totalBestStars}/${maxPossibleStars}`),
+    metaLine(loc.levelsClearedLabel, `${clearedLevels}/${selectedLevels.length}`),
     metaLine(
       loc.challengeMilestonesLabel,
-      `${challengeMilestones}/${TOTAL_CHALLENGE_MILESTONES}`,
+      `${challengeMilestones}/${maxChallengeMilestones}`,
     ),
     metaLine(loc.gradeLabel, `${grade.toFixed(2)}/10.00`),
     metaLine(loc.sqlCommandsLabel, String(params.telemetry.totalSqlCommands)),

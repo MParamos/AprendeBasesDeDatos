@@ -52,11 +52,11 @@
       <main class="content-body">
 <h1>Aviso legal y privacidad</h1>
         <p class="lead">Arquitectura de privacidad sin backend pensada para aulas, bajo términos transparentes GNU GPLv3.</p>
-        <h2>Política de privacidad (100 % en RAM)</h2>
+        <h2>Política de privacidad (sin servidor, cifrado local temporal)</h2>
         <ul>
           <li>No existen cuentas de usuario, bases de datos en servidor ni envíos de formularios.</li>
-          <li>Nombres, grupos, consultas SQL, snapshots y correcciones en <code>/corrector</code> permanecen únicamente en la RAM del navegador y desaparecen al cerrar la pestaña.</li>
-          <li>No se usan cookies de rastreo, ni <code>localStorage</code>, ni <code>sessionStorage</code>, ni <code>IndexedDB</code> para almacenar datos personales.</li>
+          <li>Durante la partida del alumnado se guarda una copia temporal en <code>IndexedDB</code> cifrada con Web Crypto (<code>PBKDF2</code> + <code>AES-GCM</code>) a partir de nombre, apellidos, curso (si se indicó) y un PIN único de 6 dígitos (nunca se reanuda automáticamente; caduca a los 90 min o al cambiar de día y se bloquea tras 5 min de inactividad). El corrector docente (<code>/corrector</code>) opera únicamente en RAM.</li>
+          <li>No se usan cookies de rastreo ni <code>localStorage</code>/<code>sessionStorage</code> para datos personales. La única garantía ante apagados o reinicios es custodiar el archivo <code>.zip</code> fuera del equipo (nube o correo).</li>
           <li><strong>Analítica anónima opcional:</strong> el proxy inverso puede inyectar Umami propio sin cookies (<code>stats.miguelparamos.es</code>) únicamente para contar visitas anónimas, jamás nombres, consultas ni partidas.</li>
         </ul>
         <h2>Exención de garantía GNU GPLv3</h2>

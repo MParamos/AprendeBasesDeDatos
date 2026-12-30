@@ -121,6 +121,4 @@ export const levelN11: SqlLevelDefinition = {
       fr: "Pour le Bonus combinez un calcul et/ou plusieurs colonnes : `UPDATE videojuegos SET precio = ROUND(precio * 0.9, 2), genero = 'Classique' WHERE id = 2;`.",
     },
   ],
-  referenceSolutionSql: `UPDATE videojuegos SET precio = ROUND(precio * 0.9, 2) WHERE id = 1;
-UPDATE videojuegos SET genero = 'Clasico', anio = 1998 WHERE id = 2;`,
 };

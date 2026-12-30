@@ -58,13 +58,13 @@ const ES = {
     "Un entorno interactivo que te guía desde cero absoluto hasta consultas SQL relacionales reales ejecutadas en tu navegador.",
   session_info_goals_title: "¿Qué aprenderás?",
   session_info_goals_body:
-    "Conceptos clave y Reglas de Codd, diseño de tablas, CRUD, transacciones ACID, agregaciones GROUP BY/HAVING y relaciones con JOIN.",
+    "Una ruta progresiva sobre bases de datos, de novato a avanzado: aprenderás a diseñar, consultar y gestionar datos tanto en bases de datos relacionales (SQL) como NoSQL. Todavía no está todo implementado, pero ya puedes empezar por los fundamentos y el SQL relacional.",
   session_info_how_title: "Estrellas y progreso (.zip)",
   session_info_how_body:
     "Hay 5 Mundos, 28 pantallas y 84 estrellas. Guarda tu progreso en un archivo .zip firmado para continuar otro día o entregarlo.",
-  session_info_privacy_title: "Privacidad 100 % en RAM",
+  session_info_privacy_title: "Privacidad local cifrada",
   session_info_privacy_body:
-    "Cero backend, cero cuentas, cero cookies de rastreo y cero almacenamiento local. Al cerrar la pestaña no queda rastro personal.",
+    "Cero servidor, cero cuentas y cero cookies de rastreo. El progreso temporal se cifra en tu navegador (IndexedDB) con tu nombre, apellidos, curso y PIN único para recuperarte ante cierres accidentales. El corrector docente funciona solo en RAM.",
   tab_new_game: "Nueva partida",
   tab_resume_game: "Continuar partida (.zip)",
   label_first_name: "Nombre",
@@ -80,6 +80,8 @@ const ES = {
     "Carga tu archivo .zip firmado para continuar exactamente donde lo dejaste desde cualquier equipo (sin cuentas ni servidor).",
   resume_verified: "✓ Integridad SHA-256 verificada",
   resume_student: "Alumno/a:",
+  resume_worlds_label: "Mundos:",
+  resume_worlds_all: "Experiencia completa (5 mundos)",
   resume_progress: "Progreso:",
   resume_progress_value: "{stars}/{maxStars} ★ · {cleared}/{totalLevels} pantallas",
   resume_lang: "Idioma:",
@@ -172,16 +174,108 @@ const ES = {
     "Consejo para 3 ★: completa también la misión Bonus sin revelar la solución.",
   celebration_tip_perfect: "¡Excelente trabajo! Dominio completo de esta pantalla.",
   celebration_btn_next: "Siguiente pantalla →",
-  celebration_btn_next_world: "Entrar al Mundo {world} →",
+  celebration_btn_next_world: "Entrar a {world} →",
   celebration_btn_finish: "Cerrar resumen",
   celebration_btn_replay: "Repetir para mejorar ★",
   celebration_btn_retry: "Reintentar pantalla",
 
   // Level transition overlay
   transition_unlocking_level: "Desbloqueando pantalla {code} · {title}",
-  transition_unlocking_world: "¡Nuevo Mundo {world}! {title}",
+  transition_unlocking_world: "¡Nuevo {world}! {title}",
   transition_moving_level: "Pasando a pantalla {code} · {title}",
   transition_skip_hint: "Pulsa para continuar",
+  transition_continue_btn: "Continuar →",
+  transition_save_reminder:
+    "Recuerda: el navegador intenta recuperar tu progreso ante un cierre o recarga accidental, pero no es una garantía. Si el equipo se apaga, se reinicia o se va la luz, todo lo no guardado en .zip se perderá irrecuperablemente. La única forma fiable de conservarlo es descargar el .zip y guardarlo fuera del ordenador del aula (en la nube o enviándotelo por correo), ya que muchos equipos de aula se borran al apagarse. Si tienes que entregar la actividad, solo necesitarás enviar el último .zip.",
+  transition_save_zip_btn: "💾 Guardar partida (.zip)",
+  transition_save_done: "✓ Partida .zip descargada. Guárdala en la nube o por correo.",
+
+  // Onboarding tutorial & selective world picker
+  onb_title: "Guía rápida antes de empezar",
+  onb_step_of: "Paso {curr} de {total}",
+  onb_s1_title: "¡Bienvenido/a a Aprende Bases de Datos!",
+  onb_s1_body:
+    "Esta es una plataforma interactiva para aprender bases de datos relacionales y SQL desde cero, practicando con un motor SQLite real que se ejecuta directamente en tu navegador.",
+  onb_s2_title: "Mundos y zonas progresivas",
+  onb_s2_body:
+    "El recorrido se organiza en Mundos temáticos, y cada Mundo se divide en zonas/pantallas con explicaciones visuales, ejercicios prácticos y retos finales. Al superar una pantalla desbloqueas la siguiente.",
+  onb_s3_title: "Estrellas y cálculo de tu nota",
+  onb_s3_body:
+    "En cada pantalla puedes ganar hasta 3 estrellas. Si Miguel te está puntuando esta actividad como ejercicio, tu nota se calcula con una regla de tres de las estrellas conseguidas sobre el total de estrellas posibles en los mundos que hayas elegido.",
+  onb_s3_formula: "Nota = (★ conseguidas ÷ ★ posibles) × 10",
+  onb_s4_title: "Privacidad, recuperación ante accidentes y tu PIN único",
+  onb_s4_body:
+    "Esta plataforma no tiene servidor, cuentas ni cookies de rastreo. Mientras juegas, tu progreso (niveles, respuestas de Mundo 1, sentencias SQL y borrador del editor) se guarda temporalmente en el almacenamiento local del navegador (IndexedDB), cifrado con tu nombre, apellidos, curso (si lo indicaste) y tu PIN personal de 6 dígitos.",
+  onb_s4_recovery_detail:
+    "Si recargas, cierras la pestaña o el navegador se cuelga sin apagar el ordenador, podrás recuperar tu partida exacta al volver a abrir la página (nunca se reanuda sola). Si se apaga el equipo, se cierra la sesión del usuario o se borra el navegador, perderás todo lo que no hayas guardado en un archivo .zip. Tras 5 minutos de inactividad, la pantalla se bloqueará y pedirá tu PIN.",
+  onb_s4_zip_guarantee:
+    "La única garantía real de no perder tu progreso es descargar el archivo .zip y custodiarlo en un lugar seguro donde no se borre (por ejemplo, en la nube o por correo electrónico). Si no guardas o pierdes el .zip, el progreso se pierde y tendrás que empezar de cero obligatoriamente.",
+  onb_s4_pin_label: "Tu PIN único de sesión (anótalo o cópialo ahora)",
+  onb_s4_pin_warning:
+    "⚠ ¡MUY IMPORTANTE! Este PIN es único, no se repetirá y NO se volverá a mostrar nunca más. Lo necesitarás para recuperar la partida tras un accidente, desbloquearla tras 5 minutos de inactividad y cargar tu archivo .zip. Cópialo y custódialo bajo tu responsabilidad.",
+  onb_s4_pin_hidden:
+    "PIN ocultado por seguridad. Ya no se volverá a mostrar durante esta sesión.",
+  onb_s4_confirm_pin_wait:
+    "Lo he entendido, he copiado el PIN y lo conservo bajo mi responsabilidad ({sec} s)",
+  onb_s4_confirm_pin_ready:
+    "Lo he entendido, he copiado el PIN y lo conservo bajo mi responsabilidad",
+  onb_s4_warning:
+    "⚠ Si pierdes tu archivo .zip o tu PIN, perderás el acceso a tu progreso. Guardar y custodiar ambos es exclusivamente tu responsabilidad.",
+  tab_recover_game: "🔄 Recuperar sesión",
+  recover_notice_banner:
+    "Se ha detectado una sesión temporal cifrada reciente ({initials} · hace {mins} min). No se reanuda automáticamente: entra en «Recuperar sesión» e introduce tus datos exactos y tu PIN.",
+  recover_intro:
+    "Introduce exactamente los mismos datos y el PIN de 6 dígitos con los que iniciaste la partida. Si no los recuerdas, descarta la recuperación y empieza de nuevo o carga un archivo .zip.",
+  recover_group_was_set: "(obligatorio: se indicó al crear la partida)",
+  label_session_pin: "PIN de sesión (6 dígitos)",
+  placeholder_session_pin: "Ej.: 482 915",
+  btn_recover_game: "Desbloquear y recuperar partida",
+  btn_discard_recovery: "Descartar recuperación y empezar de nuevo",
+  err_pin_required: "Introduce tu PIN de 6 dígitos para continuar.",
+  err_pin_invalid: "El PIN no es correcto para esta partida. No se ha cargado el progreso.",
+  err_recover_failed:
+    "No se pudo descifrar la sesión con esos datos y PIN. Revisa nombre, apellidos, curso y PIN, o descarta la recuperación para empezar de nuevo.",
+  idle_lock_title: "🔒 Sesión bloqueada por inactividad",
+  idle_lock_body:
+    "Han pasado 5 minutos sin actividad. Introduce tu PIN de 6 dígitos para retomar exactamente donde lo dejaste.",
+  idle_lock_unlock_btn: "Desbloquear mi partida",
+  idle_lock_reset_hint:
+    "¿No recuerdas tu PIN o eres otra persona usando este ordenador? Puedes borrar la copia temporal del navegador y volver al inicio (solo podrás recuperar la partida anterior con su archivo .zip).",
+  idle_lock_reset_btn: "Empezar de nuevo / Cargar otra partida (.zip)",
+  onb_s5_title: "Elige los mundos que vas a jugar",
+  onb_s5_body:
+    "Si Miguel te ha mandado esto como ejercicio, puede que te haya pedido hacer solo algunos mundos (incluso no consecutivos o uno solo). Marca o desmarca los que correspondan, o pulsa «Experiencia completa» para hacerlos todos.",
+  onb_btn_full_experience: "🌟 Experiencia completa (todos los mundos)",
+  onb_world_selected: "Incluido",
+  onb_world_excluded: "Excluido",
+  onb_world_meta: "{levels} pantallas · {stars} ★",
+  onb_desc_M1:
+    "Qué es una BD, SGBD, tipos de modelos, motores reales, anomalías, Reglas de Codd (0–12) y CRUD.",
+  onb_desc_M2:
+    "SQL real en una tienda de videojuegos retro: CREATE TABLE, INSERT, SELECT, UPDATE, DELETE y restricciones.",
+  onb_desc_M3:
+    "Seguridad bancaria con transacciones ACID: BEGIN, COMMIT, ROLLBACK y SAVEPOINT.",
+  onb_desc_M4:
+    "Estadísticas de liga eSports: COUNT, SUM, AVG, MIN, MAX, GROUP BY, WHERE vs. HAVING y Top 3.",
+  onb_desc_M5:
+    "Red de bibliotecas conectada: FOREIGN KEY, integridad referencial, INNER JOIN y LEFT JOIN con NULL.",
+  onb_worlds_summary: "Selección actual: {worlds} mundo(s) · {levels} pantallas · {stars} ★ posibles",
+  onb_worlds_empty_err: "Debes seleccionar al menos un mundo para comenzar.",
+  onb_s5_warning:
+    "⚠ Atención: esta selección quedará fijada en tu partida y en tu archivo .zip. Si eliges menos (o más) mundos de los que te corresponden —especialmente si te faltan mundos asignados—, no podrás añadirlos después y tendrás que repetir la partida desde el principio. Revisa bien tu elección antes de comenzar.",
+  onb_btn_prev: "← Anterior",
+  onb_btn_next: "Siguiente →",
+  onb_btn_start: "Comenzar aventura →",
+  multitab_warning:
+    "⚠ Se ha detectado otra pestaña abierta de esta plataforma. Utiliza una sola pestaña para evitar pérdida de progreso y mantener la evaluación limpia.",
+  integrity_banner_aria: "Aviso de trabajo sin IA",
+  integrity_banner_text:
+    "Haz toda la actividad a mano y sin usar IA: si no lo trabajas tú, el aprendizaje no será el mismo. Si estás en clase y tienes dudas, pregúntale a Miguel.",
+  integrity_alert_copy: "Copia desactivada — hazlo a mano sin IA",
+  integrity_alert_screenshot: "Captura detectada — hazlo a mano sin IA",
+  integrity_alert_print: "Impresión bloqueada — hazlo a mano sin IA",
+  integrity_print_notice:
+    "Aprende Bases de Datos — La impresión está desactivada. Realiza toda la actividad a mano y sin usar IA para que el aprendizaje sea real. Si estás en clase, pregúntale a Miguel.",
 
   // SQL quick help modal
   help_title: "Ayuda rápida SQL (sin spoilers)",
@@ -340,7 +434,7 @@ const ES = {
   footer_engine: "Motor SQL:",
   footer_zip_lib: "Archivos:",
   footer_cookies_notice:
-    "Privacidad: 100 % en la RAM de tu navegador · Cero cookies de rastreo ni datos en servidor (analítica anónima opcional Umami).",
+    "Privacidad: cero servidor y cero cookies de rastreo · Copia temporal cifrada en IndexedDB para recuperación ante accidentes (corrector docente solo en RAM; analítica anónima opcional Umami).",
   footer_contact_prompt: "¿Has encontrado un fallo o tienes dudas?",
 } as const;
 
@@ -376,13 +470,13 @@ const EN: Record<TranslationKey, string> = {
     "An interactive lab guiding you from absolute zero to real relational SQL queries running directly in your browser.",
   session_info_goals_title: "What will you learn?",
   session_info_goals_body:
-    "Core concepts and Codd's Rules, table design, CRUD, ACID transactions, GROUP BY/HAVING aggregations, and relational JOINs.",
+    "A progressive path through databases, from beginner to advanced: you will learn to design, query, and manage data across both relational (SQL) and NoSQL databases. Not everything is implemented yet, so you can start right away with core foundations and relational SQL.",
   session_info_how_title: "Stars & progress (.zip)",
   session_info_how_body:
     "Explore 5 Worlds, 28 levels, and 84 stars. Save progress into a signed .zip archive to resume another day or submit it.",
-  session_info_privacy_title: "100% RAM privacy",
+  session_info_privacy_title: "Encrypted local privacy",
   session_info_privacy_body:
-    "Zero backend, zero accounts, zero tracking cookies, and zero browser storage. Closing the tab leaves no personal data behind.",
+    "Zero server, zero accounts, and zero tracking cookies. Temporary progress is encrypted in your browser (IndexedDB) using your name, last name, group, and unique PIN for crash recovery. The teacher grader runs in RAM only.",
   tab_new_game: "New session",
   tab_resume_game: "Resume saved (.zip)",
   label_first_name: "First name",
@@ -398,6 +492,8 @@ const EN: Record<TranslationKey, string> = {
     "Load your signed .zip archive to pick up right where you left off on any computer (no accounts or server needed).",
   resume_verified: "✓ SHA-256 integrity verified",
   resume_student: "Student:",
+  resume_worlds_label: "Worlds:",
+  resume_worlds_all: "Full experience (5 worlds)",
   resume_progress: "Progress:",
   resume_progress_value: "{stars}/{maxStars} ★ · {cleared}/{totalLevels} levels",
   resume_lang: "Language:",
@@ -490,16 +586,108 @@ const EN: Record<TranslationKey, string> = {
     "Tip for 3 ★: complete the Bonus mission too without revealing the solution.",
   celebration_tip_perfect: "Outstanding work! Full mastery of this level.",
   celebration_btn_next: "Next level →",
-  celebration_btn_next_world: "Enter World {world} →",
+  celebration_btn_next_world: "Enter {world} →",
   celebration_btn_finish: "Close summary",
   celebration_btn_replay: "Replay to improve ★",
   celebration_btn_retry: "Retry level",
 
   // Level transition overlay
   transition_unlocking_level: "Unlocking level {code} · {title}",
-  transition_unlocking_world: "New World {world}! {title}",
+  transition_unlocking_world: "New {world}! {title}",
   transition_moving_level: "Moving to level {code} · {title}",
   transition_skip_hint: "Click to continue",
+  transition_continue_btn: "Continue →",
+  transition_save_reminder:
+    "Reminder: your browser tries to recover progress after an accidental close or reload, but this is not guaranteed. If the computer powers off, restarts, or loses power, anything not saved in a .zip will be lost permanently. The only reliable way to keep your work is downloading the .zip and storing it off the classroom PC (in the cloud or by emailing it to yourself), since classroom PCs often wipe files on shutdown. When submitting the assignment, you only need the latest .zip.",
+  transition_save_zip_btn: "💾 Save progress (.zip)",
+  transition_save_done: "✓ .zip downloaded. Store it safely in the cloud or via email.",
+
+  // Onboarding tutorial & selective world picker
+  onb_title: "Quick guide before you begin",
+  onb_step_of: "Step {curr} of {total}",
+  onb_s1_title: "Welcome to Learn Databases!",
+  onb_s1_body:
+    "This is an interactive platform to learn relational databases and SQL from scratch, running a real SQLite engine directly inside your browser.",
+  onb_s2_title: "Worlds and progressive zones",
+  onb_s2_body:
+    "The course is organized into themed Worlds, and each World is split into zones/levels with visual guides, hands-on practice, and final challenges. Clearing one level unlocks the next.",
+  onb_s3_title: "Stars and how your grade is calculated",
+  onb_s3_body:
+    "Each level awards up to 3 stars. If Miguel is grading this as an assignment, your score is calculated by a rule of three: earned stars divided by the total possible stars across your chosen worlds.",
+  onb_s3_formula: "Grade = (earned ★ ÷ possible ★) × 10",
+  onb_s4_title: "Privacy, crash recovery & your unique PIN",
+  onb_s4_body:
+    "This platform has no server, no accounts, and no tracking cookies. While you play, your progress (levels, World 1 answers, SQL commands, and editor draft) is temporarily saved in browser storage (IndexedDB), encrypted with your first name, last name, optional group, and personal 6-digit PIN.",
+  onb_s4_recovery_detail:
+    "If you reload, close the tab, or the browser crashes without shutting down the PC, you can recover your exact state when reopening the page (it never auto-resumes). If the computer shuts down, you log out, or browser data is cleared, anything not saved in a .zip is lost. After 5 minutes of inactivity, the screen locks and requires your PIN.",
+  onb_s4_zip_guarantee:
+    "The only guaranteed way not to lose your progress is downloading the .zip file and keeping it somewhere safe where it will not be wiped (such as cloud storage or email). If you do not save or you lose the .zip, your progress is lost and you must start over from scratch.",
+  onb_s4_pin_label: "Your unique session PIN (write it down or copy it now)",
+  onb_s4_pin_warning:
+    "⚠ VERY IMPORTANT: This PIN is unique, will not be repeated, and will NEVER be shown again. You need it to recover after a crash, unlock after 5 minutes of inactivity, and load your .zip archive. Copy and safeguard it under your responsibility.",
+  onb_s4_pin_hidden:
+    "PIN hidden for security. It will not be displayed again during this session.",
+  onb_s4_confirm_pin_wait:
+    "I understand, I have copied the PIN, and I keep it under my responsibility ({sec} s)",
+  onb_s4_confirm_pin_ready:
+    "I understand, I have copied the PIN, and I keep it under my responsibility",
+  onb_s4_warning:
+    "⚠ If you lose your .zip file or your PIN, you lose access to your progress. Keeping both safe is strictly your responsibility.",
+  tab_recover_game: "🔄 Recover session",
+  recover_notice_banner:
+    "A recent encrypted temporary session was detected ({initials} · {mins} min ago). It never auto-resumes: open 'Recover session' and enter your exact details and PIN.",
+  recover_intro:
+    "Enter the exact same student details and 6-digit PIN used when starting the session. If you cannot recall them, discard the recovery copy and start over or load a .zip archive.",
+  recover_group_was_set: "(required: provided when creating the session)",
+  label_session_pin: "Session PIN (6 digits)",
+  placeholder_session_pin: "e.g. 482 915",
+  btn_recover_game: "Unlock & recover session",
+  btn_discard_recovery: "Discard recovery and start fresh",
+  err_pin_required: "Enter your 6-digit PIN to continue.",
+  err_pin_invalid: "Incorrect PIN for this session. Progress was not loaded.",
+  err_recover_failed:
+    "Could not decrypt the temporary session with those details and PIN. Check first name, last name, group, and PIN, or discard recovery to start over.",
+  idle_lock_title: "🔒 Session locked due to inactivity",
+  idle_lock_body:
+    "5 minutes have passed with no activity. Enter your 6-digit PIN to pick up exactly where you left off.",
+  idle_lock_unlock_btn: "Unlock my session",
+  idle_lock_reset_hint:
+    "Forgot your PIN or someone else using this PC? Clear the temporary browser copy and return to the start screen (the previous session can then only be restored from its .zip file).",
+  idle_lock_reset_btn: "Start fresh / Load another session (.zip)",
+  onb_s5_title: "Choose which worlds to play",
+  onb_s5_body:
+    "If Miguel assigned this as an exercise, you may only need specific worlds (even non-consecutive ones or just one). Toggle the worlds you need, or click 'Full experience' to select them all.",
+  onb_btn_full_experience: "🌟 Full experience (all worlds)",
+  onb_world_selected: "Included",
+  onb_world_excluded: "Excluded",
+  onb_world_meta: "{levels} levels · {stars} ★",
+  onb_desc_M1:
+    "What is a DB, DBMS, database models, real engines, anomalies, Codd's Rules (0–12), and CRUD.",
+  onb_desc_M2:
+    "Real SQL in a retro video game shop: CREATE TABLE, INSERT, SELECT, UPDATE, DELETE, and constraints.",
+  onb_desc_M3:
+    "Banking safety with ACID transactions: BEGIN, COMMIT, ROLLBACK, and SAVEPOINT.",
+  onb_desc_M4:
+    "eSports league analytics: COUNT, SUM, AVG, MIN, MAX, GROUP BY, WHERE vs. HAVING, and Top 3.",
+  onb_desc_M5:
+    "Connected library network: FOREIGN KEY, referential integrity, INNER JOIN, and LEFT JOIN with NULL.",
+  onb_worlds_summary: "Current selection: {worlds} world(s) · {levels} levels · {stars} ★ possible",
+  onb_worlds_empty_err: "Please select at least one world to start.",
+  onb_s5_warning:
+    "⚠ Warning: this world selection is locked into your session and .zip file. If you choose fewer (or more) worlds than assigned—especially if you leave out required worlds—you cannot add them later and will have to restart from scratch. Double-check your selection before starting.",
+  onb_btn_prev: "← Previous",
+  onb_btn_next: "Next →",
+  onb_btn_start: "Start adventure →",
+  multitab_warning:
+    "⚠ Another open tab of this platform was detected. Please use a single tab to avoid losing progress and keep your evaluation clean.",
+  integrity_banner_aria: "No-AI learning notice",
+  integrity_banner_text:
+    "Complete the entire activity by hand without using AI—otherwise your learning will not be the same. If you are in class and get stuck, ask Miguel.",
+  integrity_alert_copy: "Copy disabled — work it out by hand without AI",
+  integrity_alert_screenshot: "Screenshot detected — work it out by hand without AI",
+  integrity_alert_print: "Printing blocked — work it out by hand without AI",
+  integrity_print_notice:
+    "Learn Databases — Printing is disabled. Complete the entire activity by hand without AI so your learning is genuine. If you are in class, ask Miguel.",
 
   // SQL quick help modal
   help_title: "SQL Quick Help (spoiler-free)",
@@ -658,7 +846,7 @@ const EN: Record<TranslationKey, string> = {
   footer_engine: "SQL Engine:",
   footer_zip_lib: "Archives:",
   footer_cookies_notice:
-    "Privacy: 100% inside browser RAM · Zero tracking cookies and zero server-side PII (optional anonymous Umami analytics).",
+    "Privacy: zero server & zero tracking cookies · Encrypted temporary IndexedDB copy for crash recovery (teacher grader is RAM-only; optional anonymous Umami analytics).",
   footer_contact_prompt: "Found a bug or have questions?",
 };
 
@@ -692,13 +880,13 @@ const FR: Record<TranslationKey, string> = {
     "Un laboratoire interactif qui vous guide de zéro jusqu'à de vraies requêtes SQL exécutées dans votre navigateur.",
   session_info_goals_title: "Qu'allez-vous apprendre ?",
   session_info_goals_body:
-    "Bases et règles de Codd, conception de tables, CRUD, transactions ACID, agrégations GROUP BY/HAVING et jointures JOIN.",
+    "Un parcours progressif sur les bases de données, de débutant à avancé : vous apprendrez à concevoir, interroger et gérer des données avec des bases relationnelles (SQL) comme NoSQL. Tout n'est pas encore implémenté, mais vous pouvez déjà commencer par les fondamentaux et le SQL relationnel.",
   session_info_how_title: "Étoiles et progression (.zip)",
   session_info_how_body:
     "5 Mondes, 28 niveaux et 84 étoiles. Sauvegardez votre partie dans un .zip signé pour reprendre plus tard ou la rendre.",
-  session_info_privacy_title: "Confidentialité 100 % RAM",
+  session_info_privacy_title: "Confidentialité locale chiffrée",
   session_info_privacy_body:
-    "Zéro backend, zéro compte, zéro cookie de suivi et zéro stockage local. Fermer l'onglet ne laisse aucune donnée personnelle.",
+    "Zéro serveur, zéro compte et zéro cookie de suivi. La progression temporaire est chiffrée dans le navigateur (IndexedDB) avec vos nom, prénom, classe et code PIN unique. Le correcteur enseignant reste 100 % en RAM.",
   tab_new_game: "Nouvelle partie",
   tab_resume_game: "Reprendre (.zip)",
   label_first_name: "Prénom",
@@ -714,6 +902,8 @@ const FR: Record<TranslationKey, string> = {
     "Chargez votre archive .zip signée pour reprendre exactement où vous en étiez sur n'importe quel poste (sans compte ni serveur).",
   resume_verified: "✓ Intégrité SHA-256 vérifiée",
   resume_student: "Élève :",
+  resume_worlds_label: "Mondes :",
+  resume_worlds_all: "Expérience complète (5 mondes)",
   resume_progress: "Progression :",
   resume_progress_value: "{stars}/{maxStars} ★ · {cleared}/{totalLevels} niveaux",
   resume_lang: "Langue :",
@@ -806,16 +996,108 @@ const FR: Record<TranslationKey, string> = {
     "Conseil pour 3 ★ : réussissez aussi la mission Bonus sans afficher la solution.",
   celebration_tip_perfect: "Excellent travail ! Maîtrise totale de ce niveau.",
   celebration_btn_next: "Niveau suivant →",
-  celebration_btn_next_world: "Entrer dans le Monde {world} →",
+  celebration_btn_next_world: "Entrer dans {world} →",
   celebration_btn_finish: "Fermer le résumé",
   celebration_btn_replay: "Rejouer pour améliorer ★",
   celebration_btn_retry: "Réessayer le niveau",
 
   // Level transition overlay
   transition_unlocking_level: "Déverrouillage du niveau {code} · {title}",
-  transition_unlocking_world: "Nouveau Monde {world} ! {title}",
+  transition_unlocking_world: "Nouveau {world} ! {title}",
   transition_moving_level: "Passage au niveau {code} · {title}",
   transition_skip_hint: "Cliquez pour continuer",
+  transition_continue_btn: "Continuer →",
+  transition_save_reminder:
+    "Rappel : le navigateur tente de récupérer votre progression après une fermeture ou un rechargement accidentel, mais cela n'est pas garanti. Si l'ordinateur s'éteint, redémarre ou subit une coupure, tout ce qui n'est pas enregistré en .zip sera perdu définitivement. Le seul moyen fiable est de télécharger le .zip et de le conserver hors du poste (cloud ou e-mail), car de nombreux PC de classe s'effacent à l'extinction. Pour rendre le travail, seul le dernier .zip suffit.",
+  transition_save_zip_btn: "💾 Sauvegarder (.zip)",
+  transition_save_done: "✓ .zip téléchargé. Conservez-le dans le cloud ou par e-mail.",
+
+  // Onboarding tutorial & selective world picker
+  onb_title: "Guide rapide avant de commencer",
+  onb_step_of: "Étape {curr} sur {total}",
+  onb_s1_title: "Bienvenue dans Apprendre les Bases de Données !",
+  onb_s1_body:
+    "Cette plateforme interactive vous apprend les bases de données relationnelles et SQL de zéro, grâce à un vrai moteur SQLite exécuté directement dans votre navigateur.",
+  onb_s2_title: "Mondes et zones progressives",
+  onb_s2_body:
+    "Le parcours est divisé en Mondes thématiques, eux-mêmes découpés en zones/niveaux avec guides visuels, exercices pratiques et défis finaux. Réussir un niveau débloque le suivant.",
+  onb_s3_title: "Étoiles et calcul de la note",
+  onb_s3_body:
+    "Chaque niveau offre jusqu'à 3 étoiles. Si Miguel note cette activité comme exercice, votre note est calculée par une règle de trois des étoiles obtenues sur le total d'étoiles possibles dans les mondes choisis.",
+  onb_s3_formula: "Note = (★ obtenues ÷ ★ possibles) × 10",
+  onb_s4_title: "Confidentialité, récupération et code PIN unique",
+  onb_s4_body:
+    "Cette plateforme n'a ni serveur, ni compte, ni cookie de suivi. Pendant la partie, votre progression (niveaux, réponses du Monde 1, requêtes SQL et brouillon) est enregistrée temporairement dans IndexedDB, chiffrée avec vos prénom, nom, classe éventuelle et votre code PIN personnel à 6 chiffres.",
+  onb_s4_recovery_detail:
+    "En cas de rechargement, de fermeture d'onglet ou de plantage du navigateur sans éteindre l'ordinateur, vous pourrez récupérer votre état exact à la réouverture (sans reprise automatique). Si le PC s'éteint, que la session est fermée ou que le navigateur est effacé, tout ce qui n'est pas dans un .zip est perdu. Après 5 minutes d'inactivité, l'écran se verrouille et demande votre PIN.",
+  onb_s4_zip_guarantee:
+    "La seule garantie de ne pas perdre votre progression est de télécharger le fichier .zip et de le conserver dans un endroit sûr où il ne sera pas effacé (cloud ou e-mail). Sans sauvegarde ou en cas de perte du .zip, vous devrez tout recommencer depuis le début.",
+  onb_s4_pin_label: "Votre code PIN unique de session (notez-le ou copiez-le maintenant)",
+  onb_s4_pin_warning:
+    "⚠ TRÈS IMPORTANT : ce code PIN est unique, ne sera pas répété et ne sera PLUS JAMAIS affiché. Il est requis pour récupérer une partie, la déverrouiller après 5 minutes d'inactivité et charger votre .zip. Copiez-le et conservez-le sous votre responsabilité.",
+  onb_s4_pin_hidden:
+    "PIN masqué par sécurité. Il ne sera plus affiché pendant cette session.",
+  onb_s4_confirm_pin_wait:
+    "J'ai compris, j'ai copié le PIN et je le conserve sous ma responsabilité ({sec} s)",
+  onb_s4_confirm_pin_ready:
+    "J'ai compris, j'ai copié le PIN et je le conserve sous ma responsabilité",
+  onb_s4_warning:
+    "⚠ Si vous perdez votre fichier .zip ou votre code PIN, vous perdez l'accès à votre progression. Les conserver relève de votre seule responsabilité.",
+  tab_recover_game: "🔄 Récupérer la session",
+  recover_notice_banner:
+    "Une session temporaire chiffrée récente a été détectée ({initials} · il y a {mins} min). Elle ne reprend jamais seule : ouvrez « Récupérer la session » et saisissez vos données exactes et votre PIN.",
+  recover_intro:
+    "Saisissez exactement les mêmes informations et le code PIN à 6 chiffres utilisés au démarrage. En cas d'oubli, effacez la récupération pour recommencer ou charger un .zip.",
+  recover_group_was_set: "(obligatoire : renseigné à la création)",
+  label_session_pin: "Code PIN de session (6 chiffres)",
+  placeholder_session_pin: "Ex. : 482 915",
+  btn_recover_game: "Déverrouiller et récupérer",
+  btn_discard_recovery: "Effacer la récupération et recommencer",
+  err_pin_required: "Saisissez votre code PIN à 6 chiffres pour continuer.",
+  err_pin_invalid: "Code PIN incorrect pour cette partie. La progression n'a pas été chargée.",
+  err_recover_failed:
+    "Impossible de déchiffrer la session avec ces informations et ce PIN. Vérifiez prénom, nom, classe et PIN, ou effacez la récupération.",
+  idle_lock_title: "🔒 Session verrouillée pour inactivité",
+  idle_lock_body:
+    "5 minutes se sont écoulées sans activité. Saisissez votre code PIN à 6 chiffres pour reprendre exactement où vous en étiez.",
+  idle_lock_unlock_btn: "Déverrouiller ma session",
+  idle_lock_reset_hint:
+    "PIN oublié ou nouvel élève sur ce poste ? Effacez la copie temporaire du navigateur et revenez à l'accueil (la partie précédente ne sera récupérable qu'avec son .zip).",
+  idle_lock_reset_btn: "Recommencer / Charger une autre partie (.zip)",
+  onb_s5_title: "Choisissez les mondes à jouer",
+  onb_s5_body:
+    "Si Miguel vous l'a donné en exercice, il se peut qu'il n'ait demandé que certains mondes (même non consécutifs ou un seul). Cochez/décochez les mondes voulus, ou cliquez sur « Expérience complète ».",
+  onb_btn_full_experience: "🌟 Expérience complète (tous les mondes)",
+  onb_world_selected: "Inclus",
+  onb_world_excluded: "Exclu",
+  onb_world_meta: "{levels} niveaux · {stars} ★",
+  onb_desc_M1:
+    "Définition d'une BDD, SGBD, modèles, moteurs réels, anomalies, règles de Codd (0–12) et CRUD.",
+  onb_desc_M2:
+    "Vrai SQL dans une boutique rétro : CREATE TABLE, INSERT, SELECT, UPDATE, DELETE et contraintes.",
+  onb_desc_M3:
+    "Sécurité bancaire avec transactions ACID : BEGIN, COMMIT, ROLLBACK et SAVEPOINT.",
+  onb_desc_M4:
+    "Statistiques eSports : COUNT, SUM, AVG, MIN, MAX, GROUP BY, WHERE vs HAVING et Top 3.",
+  onb_desc_M5:
+    "Réseau de bibliothèques : FOREIGN KEY, intégrité référentielle, INNER JOIN et LEFT JOIN avec NULL.",
+  onb_worlds_summary: "Sélection actuelle : {worlds} monde(s) · {levels} niveaux · {stars} ★ possibles",
+  onb_worlds_empty_err: "Veuillez sélectionner au moins un monde pour commencer.",
+  onb_s5_warning:
+    "⚠ Attention : cette sélection sera verrouillée dans votre partie et votre fichier .zip. Si vous choisissez moins (ou plus) de mondes que prévu — surtout s'il manque des mondes demandés —, vous ne pourrez pas les modifier ensuite et devrez tout recommencer depuis le début. Vérifiez bien votre choix avant de démarrer.",
+  onb_btn_prev: "← Précédent",
+  onb_btn_next: "Suivant →",
+  onb_btn_start: "Commencer l'aventure →",
+  multitab_warning:
+    "⚠ Un autre onglet ouvert de cette plateforme a été détecté. Utilisez un seul onglet pour éviter toute perte de progression et garder l'évaluation propre.",
+  integrity_banner_aria: "Avis de travail sans IA",
+  integrity_banner_text:
+    "Réalisez toute l'activité à la main et sans IA : sinon, l'apprentissage ne sera pas le même. Si vous êtes en classe et avez un doute, demandez à Miguel.",
+  integrity_alert_copy: "Copie désactivée — faites-le à la main sans IA",
+  integrity_alert_screenshot: "Capture détectée — faites-le à la main sans IA",
+  integrity_alert_print: "Impression bloquée — faites-le à la main sans IA",
+  integrity_print_notice:
+    "Apprendre les Bases de Données — L'impression est désactivée. Réalisez toute l'activité à la main et sans IA pour un véritable apprentissage. Si vous êtes en classe, demandez à Miguel.",
 
   // SQL quick help modal
   help_title: "Aide rapide SQL (sans spoilers)",
@@ -974,7 +1256,7 @@ const FR: Record<TranslationKey, string> = {
   footer_engine: "Moteur SQL :",
   footer_zip_lib: "Archives :",
   footer_cookies_notice:
-    "Confidentialité : 100 % en mémoire vive · Zéro cookie de suivi et zéro donnée sur serveur (mesure anonyme optionnelle Umami).",
+    "Confidentialité : zéro serveur et zéro cookie de suivi · Copie temporaire chiffrée dans IndexedDB pour récupération (correcteur en RAM uniquement ; mesure anonyme optionnelle Umami).",
   footer_contact_prompt: "Un bug ou une question ?",
 };
 

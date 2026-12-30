@@ -5,7 +5,12 @@
  * embedded `.txt` report download, and private teacher notes.
  */
 
-import { LEVELS, WORLDS } from "../../../shared/curriculumManifest";
+import {
+  ALL_WORLD_IDS,
+  LEVELS,
+  WORLDS,
+  formatWorldLabel,
+} from "../../../shared/curriculumManifest";
 import {
   allWarnings,
   formatDuration,
@@ -19,14 +24,17 @@ export function renderAttemptInspectorHtml(
   sub: GradedSubmissionOk,
   lang: SupportedLang,
 ): string {
+  const chosenWorlds = sub.selectedWorlds ?? ALL_WORLD_IDS;
+  const chosenWorldSet = new Set(chosenWorlds);
   const worldsHtml = sub.starsByWorld
+    .filter((entry) => chosenWorldSet.has(entry.worldId))
     .map((entry) => {
       const worldMeta = WORLDS.find((w) => w.id === entry.worldId)!;
       const pct = Math.round((entry.earned / entry.max) * 100);
       return `
         <div class="inspector-world-card">
           <div class="inspector-world-head">
-            <span>${worldMeta.icon} ${worldMeta.id} · ${escapeHtml(worldMeta.title[lang])}</span>
+            <span>${worldMeta.icon} ${escapeHtml(formatWorldLabel(worldMeta.id, lang))} · ${escapeHtml(worldMeta.title[lang])}</span>
             <strong>${entry.earned}/${entry.max} ★</strong>
           </div>
           <div class="milestone-progress-track">
@@ -36,6 +44,7 @@ export function renderAttemptInspectorHtml(
       `;
     })
     .join("");
+  const chosenWorldsLabel = chosenWorlds.map((w) => formatWorldLabel(w, lang)).join(", ");
 
   const challengesHtml = sub.challenges
     .map(
@@ -143,6 +152,9 @@ export function renderAttemptInspectorHtml(
             count: sub.resumedCount,
             lang: sub.lang.toUpperCase(),
           }),
+        )}</span>
+        <span class="badge">${escapeHtml(
+          tCorrector(lang, "inspector_selected_worlds", { worlds: chosenWorldsLabel }),
         )}</span>
         <span class="inspector-sha">SHA-256: <code>${escapeHtml(sub.zipSha256.slice(0, 16))}…</code></span>
         ${

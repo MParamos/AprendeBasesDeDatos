@@ -14,6 +14,7 @@ import type {
   WorldChainRef,
 } from "../../web/src/domain/types";
 import { buildSaveZip } from "../../web/src/domain/zipArchiveCodec";
+import { loadSqlJs } from "../../web/src/engine/sqlJsRuntime";
 import { assert, runStandaloneSpec, type E2eSpec } from "./helpers";
 
 const encoder = new TextEncoder();
@@ -25,6 +26,17 @@ function makeMilestones(count: number, prefix: string): Record<string, boolean> 
   return out;
 }
 
+async function makeSqliteBytes(sqlStatements: string[]): Promise<Uint8Array> {
+  const SQL = await loadSqlJs();
+  const db = new SQL.Database();
+  try {
+    for (const stmt of sqlStatements) db.exec(stmt);
+    return db.export();
+  } finally {
+    db.close();
+  }
+}
+
 async function buildStudentZip(opts: {
   student: StudentProfile;
   masterAll?: boolean;
@@ -33,6 +45,10 @@ async function buildStudentZip(opts: {
   customDataSample?: readonly string[];
   telemetry?: Partial<SessionTelemetry>;
   multiAttemptN09?: boolean;
+  snapshotsByName?: Record<string, Uint8Array>;
+  n01AttemptsCount?: number;
+  conceptDurationSeconds?: number;
+  sqlHintsUsed?: number;
 }): Promise<Uint8Array> {
   const startIso = "2026-12-30T10:00:00.000Z";
   const savedIso = "2026-12-30T10:40:00.000Z";
@@ -54,12 +70,12 @@ async function buildStudentZip(opts: {
       mode: "initial" as const,
       startedAtIso: startIso,
       finishedAtIso: savedIso,
-      durationSeconds: 95,
+      durationSeconds: isConcept ? (opts.conceptDurationSeconds ?? 95) : 95,
       stars: (cleared ? 3 : 0) as 0 | 1 | 2 | 3,
       completedMissions: ["core", "bonus"],
       bonusCompleted: true,
       milestonesState: meta.milestoneCount > 0 ? makeMilestones(meta.milestoneCount, meta.id) : {},
-      hintsUsed: 0,
+      hintsUsed: !isConcept ? (opts.sqlHintsUsed ?? 0) : 0,
       revealedSolution: false,
       criticalErrors: [] as readonly string[],
       sqlEntries:
@@ -71,14 +87,21 @@ async function buildStudentZip(opts: {
         : {}),
     };
 
-    const attempts = !cleared
-      ? []
-      : opts.multiAttemptN09 && meta.id === "N09"
-        ? [
-            { ...baseAttempt, stars: 2 as const },
-            { ...baseAttempt, attemptNumber: 2, mode: "improve" as const, stars: 3 as const },
-          ]
-        : [baseAttempt];
+    const attempts =
+      meta.id === "N01" && opts.n01AttemptsCount
+        ? Array.from({ length: opts.n01AttemptsCount }, (_, idx) => ({
+            ...baseAttempt,
+            attemptNumber: idx + 1,
+            mode: idx === 0 ? ("initial" as const) : ("improve" as const),
+          }))
+        : !cleared
+          ? []
+          : opts.multiAttemptN09 && meta.id === "N09"
+            ? [
+                { ...baseAttempt, stars: 2 as const },
+                { ...baseAttempt, attemptNumber: 2, mode: "improve" as const, stars: 3 as const },
+              ]
+            : [baseAttempt];
 
     levels[meta.id] = {
       levelId: meta.id,
@@ -88,8 +111,15 @@ async function buildStudentZip(opts: {
     };
   }
 
+  const snaps = opts.snapshotsByName ?? {};
   const worldChains = {} as Record<WorldId, WorldChainRef>;
-  for (const w of WORLDS) worldChains[w.id] = { activeLevelId: null, snapshotRefs: [] };
+  for (const w of WORLDS) {
+    const levelSet = new Set<string>(w.levelIds);
+    worldChains[w.id] = {
+      activeLevelId: null,
+      snapshotRefs: Object.keys(snaps).filter((name) => levelSet.has(name.slice(0, 3))),
+    };
+  }
 
   const built = await buildSaveZip({
     student: opts.student,
@@ -109,7 +139,7 @@ async function buildStudentZip(opts: {
       internalPasteEvents: opts.telemetry?.internalPasteEvents ?? 0,
       totalTypedSqlChars: opts.telemetry?.totalTypedSqlChars ?? 500,
     },
-    snapshotsByName: {},
+    snapshotsByName: snaps,
   });
   return built.zipBytes;
 }
@@ -125,6 +155,11 @@ export const phase6CorrectorSpec: E2eSpec = {
     ];
     const sharedData = ["Armando Bronca", "Chrono Panel", "Retro Comic"];
 
+    const estherSnap = await makeSqliteBytes([
+      "CREATE TABLE productos (id INTEGER PRIMARY KEY, nombre TEXT NOT NULL);",
+      "INSERT INTO productos VALUES (1, 'Esther Quest');",
+      "INSERT INTO productos VALUES (2, 'Esther Colero');",
+    ]);
     const estherPath = join(env.tempDownloadDir, "esther_clean.zip");
     writeFileSync(
       estherPath,
@@ -140,6 +175,8 @@ export const phase6CorrectorSpec: E2eSpec = {
         customDataSample: ["Esther Colero", "Esther Quest", "Pixel Arcade"],
         telemetry: { totalSqlCommands: 60, totalTypedSqlChars: 700 },
         multiAttemptN09: true,
+        snapshotsByName: { "N15_final.sqlite": estherSnap },
+        sqlHintsUsed: 1,
       }),
     );
 
@@ -183,9 +220,12 @@ export const phase6CorrectorSpec: E2eSpec = {
       lolaPath,
       await buildStudentZip({
         student: { firstName: "Lola", lastName: "Mento", group: "1º DAW" },
-        clearedSqlLevels: 8,
+        masterAll: true,
         sqlLines: sharedSql.map((s) => s.toLowerCase()),
         customDataSample: sharedData,
+        snapshotsByName: { "N15_final.sqlite": new Uint8Array([1, 2, 3, 4]) },
+        n01AttemptsCount: 6,
+        conceptDurationSeconds: 3,
       }),
     );
 
@@ -216,8 +256,8 @@ export const phase6CorrectorSpec: E2eSpec = {
         const warningChip =
           (await page.locator('.filter-chip[data-filter="warnings"]').textContent()) ?? "";
         assert(
-          completedChip.includes("(1)"),
-          `Expected 1 completed 100% submission, got: ${completedChip}`,
+          completedChip.includes("(2)"),
+          `Expected 2 completed 100% submissions (Esther clean + Lola flagged), got: ${completedChip}`,
         );
         assert(
           warningChip.includes("(4)"),
@@ -235,14 +275,21 @@ export const phase6CorrectorSpec: E2eSpec = {
           bodyText.includes("signature_name_mismatch"),
           "Missing signature_name_mismatch chip",
         );
+        assert(bodyText.includes("snapshot_mismatch"), "Missing snapshot_mismatch chip");
+        assert(bodyText.includes("excessive_retries"), "Missing excessive_retries chip");
+        assert(
+          bodyText.includes("fast_concept_completion"),
+          "Missing fast_concept_completion chip",
+        );
 
         // Filter to 100% completed, expand Esther's inspector, verify 5 worlds & Intento 1..2.
         await page.click('.filter-chip[data-filter="completed100"]');
         assert(
-          (await page.locator(".submission-row").count()) === 1,
-          "Expected 1 row under completed100 filter",
+          (await page.locator(".submission-row").count()) === 2,
+          "Expected 2 rows under completed100 filter",
         );
-        await page.click("[data-toggle-expand]");
+        const estherRow = page.locator('.submission-row', { hasText: "Esther Colero" });
+        await estherRow.locator("[data-toggle-expand]").click();
         await page.waitForSelector(".inspector-panel", { timeout: 3000 });
         assert(
           (await page.locator(".inspector-world-card").count()) === 5,
@@ -268,8 +315,8 @@ export const phase6CorrectorSpec: E2eSpec = {
         );
 
         // Edit Esther's teacher label and notes, then return to All filter.
-        await page.fill("[data-label-input]", "Colero, Esther (OK)");
-        await page.locator("[data-label-input]").dispatchEvent("change");
+        await estherRow.locator("[data-label-input]").fill("Colero, Esther (OK)");
+        await estherRow.locator("[data-label-input]").dispatchEvent("change");
         await page.fill("[data-notes-input]", "Perfect SQL work");
         await page.click('.filter-chip[data-filter="all"]');
 
@@ -282,6 +329,10 @@ export const phase6CorrectorSpec: E2eSpec = {
         await csvDl.saveAs(csvPath);
         const csvText = readFileSync(csvPath, "utf8");
         assert(csvText.startsWith("\uFEFF"), "Exported CSV must start with UTF-8 BOM");
+        assert(
+          csvText.includes("Mundo 1") && csvText.includes("Mundo 5") && !csvText.includes(";M1;"),
+          "Exported CSV headers must use full world labels (Mundo 1..5)",
+        );
         assert(csvText.includes("Colero, Esther (OK)"), "Exported CSV missing edited label");
         assert(csvText.includes("10.00"), "Exported CSV missing 10.00 grade");
 

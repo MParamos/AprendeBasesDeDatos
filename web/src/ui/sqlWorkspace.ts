@@ -7,7 +7,7 @@
  * table diffs, transaction status banners, and live mission/milestone checklists.
  */
 
-import { getLevelById, getWorldById } from "../../../shared/curriculumManifest";
+import { formatWorldLabel, getLevelById, getWorldById } from "../../../shared/curriculumManifest";
 import { splitSqlStatements } from "../domain/sqlClauseInspector";
 import {
   evaluateChallengeStars,
@@ -32,6 +32,10 @@ import type {
 import type { I18nStore } from "../i18n/i18nStore";
 import { getSqlLevel } from "../levels/sqlLevelsRegistry";
 import type { SqlExecutedRecord, SqlLevelDefinition } from "../levels/sqlLevelTypes";
+import type {
+  SerializedSqlInProgress,
+  SerializedSqlReplayCommand,
+} from "../session/localRecoveryVault";
 import { escapeHtml } from "./html";
 import { renderLiveTableViewer } from "./liveTableViewer";
 import { renderMilestonePanel } from "./milestonePanel";
@@ -47,6 +51,7 @@ export interface SqlWorkspaceState {
   draftSql: string;
   effectiveMode: AttemptMode;
   executedHistory: SqlExecutedRecord[];
+  replayUndoGroups: SerializedSqlReplayCommand[][];
   milestonesState: Record<string, boolean>;
   criticalErrors: string[];
   hintsUsed: number;
@@ -106,6 +111,7 @@ export function createInitialSqlWorkspaceState(
     draftSql: initialDraft || def.starterSql || "",
     effectiveMode: initialMode,
     executedHistory: [],
+    replayUndoGroups: [],
     milestonesState: {},
     criticalErrors: [],
     hintsUsed: 0,
@@ -393,7 +399,7 @@ export function renderSqlWorkspace(
   container.innerHTML = `
     <div class="workspace-header">
       <div>
-        <div class="workspace-kicker">${worldMeta.icon} ${worldMeta.id} · ${escapeHtml(worldMeta.title[lang])} · ${def.id}</div>
+        <div class="workspace-kicker">${worldMeta.icon} ${escapeHtml(formatWorldLabel(worldMeta.id, lang))} · ${escapeHtml(worldMeta.title[lang])} · ${def.id}</div>
         <h2 class="workspace-title">${escapeHtml(levelMeta.title[lang])}</h2>
         <p class="workspace-desc">${escapeHtml(def.briefing[lang])}</p>
       </div>
@@ -494,15 +500,9 @@ export function renderSqlWorkspace(
       def,
       milestonesState: state.milestonesState,
       revealedHintsCount: state.revealedHintsCount,
-      revealedSolution: state.revealedSolution,
       onRevealHint: () => {
         state.revealedHintsCount++;
         state.hintsUsed++;
-        callbacks.onRerender();
-      },
-      onRevealSolution: () => {
-        state.revealedSolution = true;
-        state.internalCopiedTexts.add(def.referenceSolutionSql.trim());
         callbacks.onRerender();
       },
     },
@@ -576,6 +576,17 @@ export function renderSqlWorkspace(
         break;
       }
 
+      const replayCmd: SerializedSqlReplayCommand = {
+        sql: stmt,
+        ts: record.ts,
+        ...(pasteMeta ? { pasteMeta } : {}),
+      };
+      if (!wasInTxBefore || state.replayUndoGroups.length === 0) {
+        state.replayUndoGroups.push([replayCmd]);
+      } else {
+        state.replayUndoGroups[state.replayUndoGroups.length - 1]!.push(replayCmd);
+      }
+
       collectedResults.push(...execRes.results);
       totalRowsAffected += execRes.totalRowsAffected;
 
@@ -603,6 +614,7 @@ export function renderSqlWorkspace(
   const handleUndo = async () => {
     const undone = await snapshotManager.undoLastStatement();
     if (!undone) return;
+    state.replayUndoGroups.pop();
     state.lastError = null;
     state.lastWarnings = [];
     state.lastResults = [];
@@ -619,6 +631,7 @@ export function renderSqlWorkspace(
     state.entryTablesSnapshot = fresh.getAllTablesSnapshot();
     state.prevTablesSnapshot = state.entryTablesSnapshot;
     state.executedHistory = [];
+    state.replayUndoGroups = [];
     state.milestonesState = {};
     state.criticalErrors = [];
     state.lastError = null;
@@ -641,9 +654,7 @@ export function renderSqlWorkspace(
   editor.addEventListener("paste", (ev) => {
     const text = ev.clipboardData?.getData("text/plain")?.trim() ?? "";
     if (!text) return;
-    const isInternal =
-      state.internalCopiedTexts.has(text) ||
-      (state.revealedSolution && def.referenceSolutionSql.includes(text));
+    const isInternal = state.internalCopiedTexts.has(text);
     state.pendingPasteMeta = { isExternal: !isInternal, pastedChars: text.length };
     if (isInternal) {
       state.internalPasteEvents++;
@@ -734,4 +745,126 @@ export function renderSqlWorkspace(
       },
     });
   });
+}
+
+/**
+ * Serializes in-progress SQL workspace state and successful statement replay
+ * groups for encrypted local recovery (re-executed on restore so live tables,
+ * uncommitted transactions, and Undo stacks match accurately).
+ */
+export function serializeSqlWorkspaceState(state: SqlWorkspaceState): SerializedSqlInProgress {
+  return {
+    levelId: state.levelId,
+    startedAtMs: state.startedAtMs,
+    draftSql: state.draftSql,
+    effectiveMode: state.effectiveMode,
+    replayUndoGroups: state.replayUndoGroups.map((group) =>
+      group.map((cmd) => ({
+        sql: cmd.sql,
+        ts: cmd.ts,
+        ...(cmd.pasteMeta ? { pasteMeta: { ...cmd.pasteMeta } } : {}),
+      })),
+    ),
+    hintsUsed: state.hintsUsed,
+    revealedHintsCount: state.revealedHintsCount,
+    typedSqlChars: state.typedSqlChars,
+    externalPasteEvents: state.externalPasteEvents,
+    externalPasteChars: state.externalPasteChars,
+    internalPasteEvents: state.internalPasteEvents,
+    internalCopiedTexts: [...state.internalCopiedTexts],
+    introStepIdx: state.introStepIdx,
+    introExpanded: state.introExpanded,
+  };
+}
+
+/**
+ * Reconstructs an in-progress SQL workspace by replaying saved statement groups
+ * through `SnapshotManager` and restoring the student's half-typed editor draft.
+ */
+export function restoreSqlWorkspaceFromRecovery(
+  def: SqlLevelDefinition,
+  dbSession: SqlDatabaseSession,
+  snapshot: SessionProgressSnapshot,
+  snapshotManager: SnapshotManager,
+  saved: SerializedSqlInProgress,
+  i18n: I18nStore,
+): SqlWorkspaceState {
+  const state = createInitialSqlWorkspaceState(def, dbSession, saved.effectiveMode, saved.draftSql);
+  state.hintsUsed = saved.hintsUsed;
+  state.revealedHintsCount = saved.revealedHintsCount;
+  state.typedSqlChars = saved.typedSqlChars;
+  state.externalPasteEvents = saved.externalPasteEvents;
+  state.externalPasteChars = saved.externalPasteChars;
+  state.internalPasteEvents = saved.internalPasteEvents;
+  state.internalCopiedTexts = new Set(saved.internalCopiedTexts);
+  state.introStepIdx = saved.introStepIdx;
+  state.introExpanded = saved.introExpanded;
+  Object.assign(state, { startedAtMs: saved.startedAtMs });
+
+  const txTracker = snapshotManager.getTransactionTracker();
+  let lastResults: SqlQueryExecResult[] = [];
+  let lastWarnings: PedagogicalWarning[] = [];
+  let lastRowsAffected = 0;
+
+  for (const group of saved.replayUndoGroups) {
+    for (const cmd of group) {
+      const wasInTxBefore = txTracker.getStatus().inTransaction;
+      const execRes = snapshotManager.executeWithUndo(cmd.sql, {
+        lang: i18n.getLang(),
+        allowWriteWithoutWhere: def.allowWriteWithoutWhere,
+      });
+      const analysis = execRes.analyses[0]!;
+      const inTxContext =
+        wasInTxBefore ||
+        analysis.isBeginTransaction ||
+        analysis.commandType === "SAVEPOINT" ||
+        txTracker.getStatus().inTransaction;
+      const lastRes = execRes.results[execRes.results.length - 1];
+      const record: SqlExecutedRecord = {
+        ts: cmd.ts,
+        sql: cmd.sql,
+        ok: execRes.ok,
+        rowsAffected: execRes.totalRowsAffected,
+        analysis,
+        ...(lastRes
+          ? {
+              resultRowCount: lastRes.values.length,
+              resultColumnCount: lastRes.columns.length,
+            }
+          : {}),
+        wasInTransaction: inTxContext,
+        ...(execRes.error ? { errorCode: execRes.error.category } : {}),
+        criticalErrors: execRes.criticalErrors,
+        ...(cmd.pasteMeta ? { pasteMeta: cmd.pasteMeta } : {}),
+      };
+      state.executedHistory.push(record);
+      if (execRes.criticalErrors.length > 0) {
+        state.criticalErrors.push(...execRes.criticalErrors);
+      }
+      if (!execRes.ok) {
+        state.lastError = execRes.error ?? null;
+        break;
+      }
+      const replayCmd: SerializedSqlReplayCommand = {
+        sql: cmd.sql,
+        ts: cmd.ts,
+        ...(cmd.pasteMeta ? { pasteMeta: cmd.pasteMeta } : {}),
+      };
+      if (!wasInTxBefore || state.replayUndoGroups.length === 0) {
+        state.replayUndoGroups.push([replayCmd]);
+      } else {
+        state.replayUndoGroups[state.replayUndoGroups.length - 1]!.push(replayCmd);
+      }
+      lastResults = [...execRes.results];
+      lastWarnings = [...execRes.warnings];
+      lastRowsAffected = execRes.totalRowsAffected;
+      recomputeMilestones(def, state, dbSession, snapshot, snapshotManager);
+    }
+  }
+
+  state.lastResults = lastResults;
+  state.lastWarnings = lastWarnings;
+  state.lastRowsAffected = lastRowsAffected;
+  state.draftSql = saved.draftSql;
+  return state;
 }

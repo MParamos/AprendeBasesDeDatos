@@ -21,6 +21,11 @@ export interface StudentProfile {
   readonly group: string;
 }
 
+export interface SessionPinAuth {
+  readonly pinSalt: string;
+  readonly pinHash: string;
+}
+
 export type AttemptMode = "initial" | "improve" | "branch_reset";
 
 export interface SqlPasteMeta {
@@ -85,11 +90,13 @@ export interface SavedDbStateJson {
   readonly app: "Aprende Bases de Datos";
   readonly lang: SupportedLang;
   readonly student: StudentProfile;
+  readonly pinAuth?: SessionPinAuth;
   readonly sessionStartedAtIso: string;
   readonly savedAtIso: string;
   readonly resumedSessions: readonly ResumedSessionSpan[];
   readonly currentWorldId: WorldId;
   readonly currentLevelId: LevelId;
+  readonly selectedWorlds?: readonly WorldId[];
   readonly worldChains: Readonly<Record<WorldId, WorldChainRef>>;
   readonly levels: Readonly<Record<LevelId, LevelProgressState>>;
   readonly telemetry: SessionTelemetry;
@@ -107,12 +114,14 @@ export interface ParsedSaveZip {
 
 export interface SessionProgressSnapshot {
   readonly student: StudentProfile | null;
+  readonly pinAuth: SessionPinAuth | null;
   readonly lang: SupportedLang;
   readonly sessionStartedAtIso: string | null;
   readonly resumedSessions: readonly ResumedSessionSpan[];
   readonly currentWorldId: WorldId;
   readonly currentLevelId: LevelId;
   readonly selectedMapWorldId: WorldId;
+  readonly selectedWorlds: readonly WorldId[];
   readonly activeAttemptMode: AttemptMode;
   readonly levels: Readonly<Record<LevelId, LevelProgressState>>;
   readonly telemetry: SessionTelemetry;

@@ -19,9 +19,9 @@ Production routes (behind SWAG/Nginx):
 - **Local Teacher Batch Grader:** `/aprende-bases-de-datos/corrector` (and `/corrector/`)
 
 ## 🔒 Zero-Backend Privacy Model
-- **100% Browser RAM Execution:** The container (`nginx:1.27-alpine`) serves only static files. SQLite databases, student identity, attempt histories, and `/corrector` batch grading run strictly inside browser memory.
-- **Zero Cookies & Zero Browser Storage:** No cookies, `localStorage`, `sessionStorage`, or `IndexedDB` store student PII. Closing or refreshing the tab leaves shared classroom PCs spotless.
-- **Portable Signed Saves (`.zip`):** Students continue across sessions by downloading and reloading a SHA-256-signed `.zip` containing a human-readable `.txt` report, `estado.json`, `historial_sql.log`, and real SQLite snapshots.
+- **Zero Server PII & Zero Tracking Cookies:** The container (`nginx:1.27-alpine`) serves only static files. No accounts, backend databases, or tracking cookies exist; `/corrector` runs strictly in browser RAM.
+- **Encrypted Temporary Recovery (`IndexedDB`):** During play, progress (levels, World 1 answers, SQL replay commands, and editor drafts) is stored temporarily in `IndexedDB` encrypted via Web Crypto (`PBKDF2`/`AES-GCM`) using the student's normalized identity plus a unique one-time 6-digit PIN (never auto-resumed, auto-purged after 90 min or date change, locked after 5 min of inactivity).
+- **Portable Signed Saves (`.zip`):** Downloading and safeguarding the SHA-256-signed `.zip` (off the classroom PC, e.g. cloud or email) is the only guaranteed way to keep progress across shutdowns or different computers. New `.zip` saves store a salted PIN hash verified on load (while remaining readable by `/corrector`).
 
 ## 🗺️ Curriculum: 5 Worlds · 28 Levels · 84 Stars · 38 Challenge Milestones
 | World | Theme | Levels | Stars | Focus |
@@ -71,9 +71,9 @@ Rutas de producción (detrás de SWAG/Nginx):
 - **Corrector docente local:** `/aprende-bases-de-datos/corrector` (y `/corrector/`)
 
 ## 🔒 Modelo de Privacidad Sin Backend
-- **Ejecución 100 % en RAM:** El contenedor (`nginx:1.27-alpine`) sirve únicamente archivos estáticos. SQLite, la identidad del alumnado, el historial de intentos y `/corrector` se ejecutan en memoria local.
-- **Cero Cookies y Cero Almacenamiento Local:** Ninguna cookie, `localStorage`, `sessionStorage` ni `IndexedDB` guarda datos personales.
-- **Guardado Portable Firmado (`.zip`):** Reanudación entre días mediante `.zip` firmado con SHA-256 (informe `.txt`, `estado.json`, `historial_sql.log` y snapshots reales SQLite).
+- **Cero Datos en Servidor y Cero Cookies:** El contenedor (`nginx:1.27-alpine`) sirve únicamente archivos estáticos. `/corrector` funciona solo en RAM.
+- **Recuperación Temporal Cifrada (`IndexedDB`):** Durante la partida se guarda una copia temporal cifrada con Web Crypto (`PBKDF2`/`AES-GCM`) usando nombre, apellidos, curso (si se indicó) y un PIN único de 6 dígitos mostrado una sola vez (sin auto-reanudación, caducidad de 90 min / cambio de día y bloqueo por 5 min de inactividad).
+- **Guardado Portable Firmado (`.zip`):** Descargar y custodiar el `.zip` firmado (fuera del PC de aula: nube o correo) es la única garantía real ante apagados o reinicios. El `.zip` guarda el hash del PIN para exigir verificación al cargarlo (sin impedir la corrección por lotes en `/corrector`).
 
 ## 🗺️ Currículo: 5 Mundos · 28 Pantallas · 84 Estrellas · 38 Hitos de Retos
 | Mundo | Temática | Pantallas | Estrellas | Enfoque |
@@ -116,8 +116,9 @@ Routes de production (derrière SWAG/Nginx) :
 - **Correcteur local :** `/aprende-bases-de-datos/corrector` (et `/corrector/`)
 
 ## 🔒 Confidentialité Zéro Backend
-- **Exécution 100 % en RAM :** `nginx:1.27-alpine` sert uniquement des fichiers statiques. SQLite, l'identité élève, l'historique et `/corrector` fonctionnent strictement en mémoire vive.
-- **Zéro Cookie et Zéro Stockage Local :** Aucun cookie, `localStorage`, `sessionStorage` ni `IndexedDB` ne conserve de données personnelles.
+- **Zéro donnée serveur et zéro cookie :** `nginx:1.27-alpine` sert uniquement des fichiers statiques. `/corrector` fonctionne exclusivement en mémoire vive.
+- **Récupération temporaire chiffrée (`IndexedDB`) :** La progression en cours est stockée temporairement et chiffrée via Web Crypto (`PBKDF2`/`AES-GCM`) avec prénom, nom, classe éventuelle et un code PIN unique à 6 chiffres affiché une seule fois (pas de reprise automatique, expiration 90 min / changement de jour, verrouillage après 5 min d'inactivité).
+- **Sauvegarde portable signée (`.zip`) :** Télécharger et conserver le `.zip` (cloud ou e-mail) est la seule garantie face à l'extinction ou au redémarrage du poste.
 - **Sauvegardes `.zip` Signées :** Reprise multi-jours via archive SHA-256 (rapport `.txt`, `estado.json`, `historial_sql.log` et instantanés SQLite réels).
 
 ## 🗺️ Programme : 5 Mondes · 28 Niveaux · 84 Étoiles · 38 Jalons

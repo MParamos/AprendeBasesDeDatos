@@ -8,10 +8,11 @@
 
 import {
   LEVELS,
-  TOTAL_CHALLENGE_MILESTONES,
-  TOTAL_MAX_STARS,
   WORLDS,
   getLevelsForWorld,
+  getMaxStarsForWorlds,
+  getSelectedLevels,
+  normalizeSelectedWorlds,
 } from "../../../shared/curriculumManifest";
 import {
   allWarnings,
@@ -22,10 +23,11 @@ import {
   type GradedSubmission,
   type GradedSubmissionError,
   type GradedSubmissionOk,
+  type SqliteSnapshotInspector,
   type SubmissionWarning,
   type WorldStarsSummary,
 } from "./batchTypes";
-import { computeCourseGrade } from "./starsEvaluator";
+import { computeStarsRuleOfThreeGrade } from "./starsEvaluator";
 import { extractSignatureTokens } from "./studentIdentity";
 import type { StudentProfile } from "./types";
 import { SaveZipError, inspectSaveZipForGrading } from "./zipArchiveCodec";
@@ -42,11 +44,13 @@ export {
   type GradedSubmissionBase,
   type GradedSubmissionError,
   type GradedSubmissionOk,
+  type SqliteSnapshotInspector,
   type SubmissionErrorCode,
   type SubmissionWarning,
   type SubmissionWarningCode,
   type TeacherLabelEntry,
   type TeacherLabelMap,
+  type VerifiedSqliteSnapshot,
   type WorldStarsSummary,
 } from "./batchTypes";
 export {
@@ -59,7 +63,20 @@ export {
 
 const CHALLENGE_IDS = ["N15", "N19", "N23", "N28"] as const;
 const CREATIVE_LEVEL_IDS = new Set<string>(["N09", "N15", "N28"]);
+const SQLITE_HEADER = "SQLite format 3\0";
 const encoder = new TextEncoder();
+
+function hasSqliteMagicHeader(bytes: Uint8Array): boolean {
+  if (bytes.byteLength < 100) return false;
+  for (let i = 0; i < SQLITE_HEADER.length; i++) {
+    if (bytes[i] !== SQLITE_HEADER.charCodeAt(i)) return false;
+  }
+  return true;
+}
+
+export interface GradeSubmissionOptions {
+  readonly inspectSnapshot?: SqliteSnapshotInspector;
+}
 
 async function sha256HexString(text: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", encoder.encode(text));
@@ -154,11 +171,17 @@ export async function gradeSubmissionZip(
   fileName: string,
   zipBytes: Uint8Array,
   loadedAtOrder = 0,
+  options?: GradeSubmissionOptions,
 ): Promise<GradedSubmission> {
   const id = `${loadedAtOrder}-${Math.random().toString(36).slice(2, 10)}`;
   try {
     const inspected = await inspectSaveZipForGrading(zipBytes);
     const { state, sqlLogText } = inspected;
+
+    const selectedWorlds = normalizeSelectedWorlds(state.selectedWorlds);
+    const selectedWorldSet = new Set(selectedWorlds);
+    const selectedLevels = getSelectedLevels(selectedWorlds);
+    const maxStars = getMaxStarsForWorlds(selectedWorlds);
 
     const starsByWorld: WorldStarsSummary[] = WORLDS.map((world) => {
       const earned = getLevelsForWorld(world.id).reduce(
@@ -167,11 +190,13 @@ export async function gradeSubmissionZip(
       );
       return { worldId: world.id, earned, max: world.maxStars };
     });
-    const totalStars = starsByWorld.reduce((sum, entry) => sum + entry.earned, 0);
-    const clearedLevelsCount = LEVELS.filter(
+    const totalStars = starsByWorld
+      .filter((entry) => selectedWorldSet.has(entry.worldId))
+      .reduce((sum, entry) => sum + entry.earned, 0);
+    const clearedLevelsCount = selectedLevels.filter(
       (meta) => (state.levels[meta.id]?.bestStars ?? 0) >= 1,
     ).length;
-    const clearedSqlLevelsCount = LEVELS.filter(
+    const clearedSqlLevelsCount = selectedLevels.filter(
       (meta) => meta.kind !== "concept" && (state.levels[meta.id]?.bestStars ?? 0) >= 1,
     ).length;
 
@@ -189,9 +214,14 @@ export async function gradeSubmissionZip(
         total: meta.milestoneCount,
       };
     });
-    const totalChallengeMilestones = challenges.reduce((sum, ch) => sum + ch.done, 0);
-    const percent = Math.round((totalStars / TOTAL_MAX_STARS) * 100);
-    const scoreOutOf10 = computeCourseGrade(totalStars, totalChallengeMilestones);
+    const selectedChallenges = challenges.filter((ch) => {
+      const meta = LEVELS.find((l) => l.id === ch.levelId)!;
+      return selectedWorldSet.has(meta.worldId);
+    });
+    const totalChallengeMilestones = selectedChallenges.reduce((sum, ch) => sum + ch.done, 0);
+    const maxChallengeMilestones = selectedChallenges.reduce((sum, ch) => sum + ch.total, 0);
+    const percent = maxStars > 0 ? Math.round((totalStars / maxStars) * 100) : 0;
+    const scoreOutOf10 = computeStarsRuleOfThreeGrade(totalStars, maxStars);
 
     let totalAttempts = 0;
     let attemptSqlCount = 0;
@@ -201,14 +231,41 @@ export async function gradeSubmissionZip(
     const creativeSamples: string[] = [];
     const fallbackSamples: string[] = [];
     const challengeSamples: string[] = [];
+    let maxConceptAttempts = 0;
+    let worstConceptLevelId = "";
+    let m1Stars = 0;
+    let m1DurationSeconds = 0;
+    let sqlErrorCount = 0;
+    let sqlHintsTotal = 0;
+    let sqlExtraAttempts = 0;
 
     for (const meta of LEVELS) {
       const lvl = state.levels[meta.id];
       if (!lvl) continue;
       totalAttempts += lvl.attempts.length;
+
+      if (meta.kind === "concept") {
+        m1Stars += lvl.bestStars;
+        if (lvl.attempts.length > maxConceptAttempts) {
+          maxConceptAttempts = lvl.attempts.length;
+          worstConceptLevelId = meta.id;
+        }
+        for (const att of lvl.attempts) {
+          m1DurationSeconds += Math.max(0, att.durationSeconds || 0);
+        }
+      } else if (lvl.bestStars >= 1 && lvl.attempts.length > 1) {
+        sqlExtraAttempts++;
+      }
+
       for (const att of lvl.attempts) {
+        if (meta.kind !== "concept") {
+          sqlHintsTotal += Math.max(0, att.hintsUsed || 0);
+        }
         attemptSqlCount += att.sqlEntries.length;
         for (const sqlEntry of att.sqlEntries) {
+          if (meta.kind !== "concept" && !sqlEntry.ok) {
+            sqlErrorCount++;
+          }
           const norm = sqlEntry.sql.trim().toLowerCase().replace(/\s+/g, " ");
           if (norm) normalizedSqlSeq.push(norm);
           totalSqlStringChars += sqlEntry.sql.length;
@@ -268,6 +325,49 @@ export async function gradeSubmissionZip(
       });
     }
 
+    // Real SQLite snapshot verification (magic header always, WASM table inspection when injected).
+    const snapshotEntries = Object.entries(inspected.snapshotsByName);
+    const verifiedChallengeSnapshotSamples: string[] = [];
+    const snapshotIssues: string[] = [];
+
+    for (const [snapName, snapBytes] of snapshotEntries) {
+      if (!hasSqliteMagicHeader(snapBytes)) {
+        snapshotIssues.push(`${snapName}: invalid SQLite`);
+        continue;
+      }
+      if (options?.inspectSnapshot) {
+        const report = await options.inspectSnapshot(snapBytes, snapName);
+        if (!report.validSqlite) {
+          snapshotIssues.push(`${snapName}: invalid SQLite`);
+          continue;
+        }
+        if (report.tables.length === 0) {
+          snapshotIssues.push(`${snapName}: 0 tables`);
+          continue;
+        }
+        if (/^(N15|N19|N23|N28)/i.test(snapName)) {
+          for (const s of report.stringSamples) {
+            const norm = normalizeTokenText(s);
+            if (norm) verifiedChallengeSnapshotSamples.push(norm);
+          }
+        }
+      }
+    }
+
+    if (clearedSqlLevelsCount >= 4 && snapshotEntries.length === 0) {
+      snapshotIssues.push("missing .sqlite snapshots");
+    }
+
+    if (snapshotIssues.length > 0) {
+      const detail = snapshotIssues.join("; ");
+      localWarnings.push({
+        code: "snapshot_mismatch",
+        severity: "error",
+        message: `SQLite snapshot verification failed: ${detail}.`,
+        params: { detail },
+      });
+    }
+
     if (
       (clearedSqlLevelsCount >= 1 || totalChallengeMilestones >= 1) &&
       totalSqlCommands === 0 &&
@@ -295,6 +395,61 @@ export async function gradeSubmissionZip(
       });
     }
 
+    const effectiveM1Duration =
+      m1DurationSeconds > 0
+        ? m1DurationSeconds
+        : clearedSqlLevelsCount === 0
+          ? durationSeconds
+          : null;
+    if (
+      selectedWorldSet.has("M1") &&
+      m1Stars >= 18 &&
+      effectiveM1Duration !== null &&
+      effectiveM1Duration > 0 &&
+      effectiveM1Duration < 60
+    ) {
+      localWarnings.push({
+        code: "fast_concept_completion",
+        severity: "warn",
+        message: `Unusually fast World 1 completion: ${m1Stars} ★ in ${formatDuration(effectiveM1Duration)}.`,
+        params: {
+          stars: m1Stars,
+          duration: formatDuration(effectiveM1Duration),
+        },
+      });
+    }
+
+    if (maxConceptAttempts >= 5) {
+      localWarnings.push({
+        code: "excessive_retries",
+        severity: "warn",
+        message: `Excessive concept retries on ${worstConceptLevelId}: ${maxConceptAttempts} attempt(s).`,
+        params: {
+          level: worstConceptLevelId,
+          count: maxConceptAttempts,
+        },
+      });
+    }
+
+    if (
+      clearedSqlLevelsCount >= 15 &&
+      sqlErrorCount === 0 &&
+      sqlHintsTotal === 0 &&
+      sqlExtraAttempts === 0 &&
+      durationSeconds !== null &&
+      durationSeconds < 1200
+    ) {
+      localWarnings.push({
+        code: "suspiciously_perfect_sql",
+        severity: "warn",
+        message: `Flawless SQL run: ${clearedSqlLevelsCount} levels with 0 errors, 0 hints, and 0 retries in ${formatDuration(durationSeconds)}.`,
+        params: {
+          levels: clearedSqlLevelsCount,
+          duration: formatDuration(durationSeconds),
+        },
+      });
+    }
+
     if (externalPasteRatioPct >= 50 && externalPasteChars >= 120) {
       localWarnings.push({
         code: "high_paste_ratio",
@@ -304,10 +459,14 @@ export async function gradeSubmissionZip(
       });
     }
 
-    if (challengeSamples.length > 0) {
+    const signaturePool =
+      verifiedChallengeSnapshotSamples.length > 0
+        ? verifiedChallengeSnapshotSamples
+        : challengeSamples;
+    if (signaturePool.length > 0) {
       const tokens = extractSignatureTokens(state.student);
       if (tokens.length > 0) {
-        const haystack = challengeSamples.join(" ");
+        const haystack = signaturePool.join(" ");
         if (!tokens.some((tok) => haystack.includes(tok))) {
           localWarnings.push({
             code: "signature_name_mismatch",
@@ -335,13 +494,14 @@ export async function gradeSubmissionZip(
       resumedCount: state.resumedSessions.length,
       durationSeconds,
       totalStars,
-      maxStars: TOTAL_MAX_STARS,
+      maxStars,
+      selectedWorlds,
       starsByWorld,
       clearedLevelsCount,
-      totalLevelsCount: LEVELS.length,
+      totalLevelsCount: selectedLevels.length,
       challenges,
       totalChallengeMilestones,
-      maxChallengeMilestones: TOTAL_CHALLENGE_MILESTONES,
+      maxChallengeMilestones,
       percent,
       scoreOutOf10,
       totalAttempts,

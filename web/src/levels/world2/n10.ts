@@ -154,8 +154,4 @@ export const levelN10: SqlLevelDefinition = {
       fr: "Pour le Bonus cherchez un texte exact de votre table : `SELECT * FROM videojuegos WHERE genero = 'RPG';`.",
     },
   ],
-  referenceSolutionSql: `SELECT * FROM videojuegos;
-SELECT titulo, precio FROM videojuegos;
-SELECT titulo, precio FROM videojuegos WHERE precio > 20;
-SELECT titulo, genero FROM videojuegos WHERE genero = 'RPG';`,
 };
