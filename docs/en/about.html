@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About, AI & License | Aprende Bases de Datos Docs</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/logo.svg">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="logo">
+      <a href="index.html" class="logo-brand">
+        <img src="../assets/logo.svg" alt="Aprende Bases de Datos" class="logo-mark">
+        <div>
+          <h2>ABD <span>Docs</span></h2>
+          <p>by Miguel Páramos</p>
+        </div>
+      </a>
+      <button type="button" class="mobile-menu-btn" aria-label="Toggle navigation menu" aria-expanded="false">☰</button>
+    </div>
+    <nav id="mobile-nav" aria-label="Primary">
+      <div class="nav-section-label">Guides</div>
+        <a href="index.html">🏠 Overview</a>
+        <a href="student-guide.html">🎮 Student Guide (M1–M5)</a>
+        <a href="corrector-guide.html">📊 Teacher Grader (/corrector)</a>
+      <div class="nav-section-label">Engineering</div>
+        <a href="architecture.html">🧩 Technical Architecture</a>
+        <a href="deployment.html">🐳 Build, Deploy & Extending</a>
+        <a href="troubleshooting.html">🛠️ Troubleshooting</a>
+      <div class="nav-section-label">Project</div>
+        <a href="about.html" class="active" aria-current="page">ℹ️ About, AI & License</a>
+        <a href="contact.html">✉️ Contact</a>
+        <a href="legal.html">⚖️ Legal Notice & Privacy</a>
+    </nav>
+  </aside>
+
+  <div class="main-wrapper">
+    <div class="main-content">
+      <header>
+        <div class="breadcrumbs">About, AI & License</div>
+        <div class="header-actions">
+          <a href="https://github.com/MParamos/AprendeBasesDeDatos" target="_blank" rel="noopener noreferrer" class="repo-pill">GitHub Repository</a>
+          <div class="lang-selector" role="group" aria-label="Documentation language selector">
+            <a href="../es/about.html" class="flag-btn flag-es is-dimmed" title="Español" aria-label="Español"></a>
+            <a href="../en/about.html" class="flag-btn flag-en active" title="English" aria-label="English" aria-current="page"></a>
+            <a href="../fr/about.html" class="flag-btn flag-fr is-dimmed" title="Français" aria-label="Français"></a>
+          </div>
+        </div>
+      </header>
+
+      <main class="content-body">
+<h1>About, AI &amp; License</h1>
+        <p class="lead">Created by <strong>Miguel Páramos</strong> (© 2026) as a privacy-first, open-source companion to <em>Terminales y Mazmorras</em>.</p>
+        <h2>Human–AI Collaborative Engineering</h2>
+        <p>This platform was designed and built through structured human–AI pair programming under continuous human architectural review. Every phase is gated by strict TypeScript checks, pure-domain boundary tests, real-WASM integration tests using anti-parrot datasets, and headless Chromium Playwright E2E specs verifying zero console errors and zero PII network leaks.</p>
+        <h2>License &amp; Third-Party Credits</h2>
+        <p>Original source code is licensed under the <strong><a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener noreferrer">GNU General Public License v3.0 (GPLv3)</a></strong>.</p>
+        <div class="table-wrap"><table><thead><tr><th>Component</th><th>Role</th><th>License</th></tr></thead><tbody>
+          <tr><td><strong>SQLite</strong></td><td>Relational SQL engine</td><td>Public Domain</td></tr>
+          <tr><td><strong>sql.js (1.17.0)</strong></td><td>SQLite compiled to WebAssembly</td><td>MIT</td></tr>
+          <tr><td><strong>fflate (0.8.4)</strong></td><td>Streaming ZIP compression/decompression</td><td>MIT</td></tr>
+          <tr><td><strong>Nginx (1.27-alpine)</strong></td><td>Static web server runtime</td><td>BSD 2-Clause</td></tr>
+          <tr><td><strong>Playwright (1.66.1)</strong></td><td>Automated headless E2E verification</td><td>Apache 2.0</td></tr>
+        </tbody></table></div>
+      </main>
+    </div>
+
+    <footer class="site-footer">
+      Miguel Páramos — <a href="https://www.miguelparamos.com" target="_blank" rel="noopener noreferrer">www.miguelparamos.com</a> ·
+      Aprende Bases de Datos under the <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener noreferrer">GNU GPLv3</a> ·
+      <a href="https://github.com/MParamos/AprendeBasesDeDatos" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </footer>
+  </div>
+  <script src="../js/docs.js"></script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Guide (M1–M5) | Aprende Bases de Datos Docs</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/logo.svg">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="logo">
+      <a href="index.html" class="logo-brand">
+        <img src="../assets/logo.svg" alt="Aprende Bases de Datos" class="logo-mark">
+        <div>
+          <h2>ABD <span>Docs</span></h2>
+          <p>by Miguel Páramos</p>
+        </div>
+      </a>
+      <button type="button" class="mobile-menu-btn" aria-label="Toggle navigation menu" aria-expanded="false">☰</button>
+    </div>
+    <nav id="mobile-nav" aria-label="Primary">
+      <div class="nav-section-label">Guides</div>
+        <a href="index.html">🏠 Overview</a>
+        <a href="student-guide.html" class="active" aria-current="page">🎮 Student Guide (M1–M5)</a>
+        <a href="corrector-guide.html">📊 Teacher Grader (/corrector)</a>
+      <div class="nav-section-label">Engineering</div>
+        <a href="architecture.html">🧩 Technical Architecture</a>
+        <a href="deployment.html">🐳 Build, Deploy & Extending</a>
+        <a href="troubleshooting.html">🛠️ Troubleshooting</a>
+      <div class="nav-section-label">Project</div>
+        <a href="about.html">ℹ️ About, AI & License</a>
+        <a href="contact.html">✉️ Contact</a>
+        <a href="legal.html">⚖️ Legal Notice & Privacy</a>
+    </nav>
+  </aside>
+
+  <div class="main-wrapper">
+    <div class="main-content">
+      <header>
+        <div class="breadcrumbs">Student Guide (M1–M5)</div>
+        <div class="header-actions">
+          <a href="https://github.com/MParamos/AprendeBasesDeDatos" target="_blank" rel="noopener noreferrer" class="repo-pill">GitHub Repository</a>
+          <div class="lang-selector" role="group" aria-label="Documentation language selector">
+            <a href="../es/student-guide.html" class="flag-btn flag-es is-dimmed" title="Español" aria-label="Español"></a>
+            <a href="../en/student-guide.html" class="flag-btn flag-en active" title="English" aria-label="English" aria-current="page"></a>
+            <a href="../fr/student-guide.html" class="flag-btn flag-fr is-dimmed" title="Français" aria-label="Français"></a>
+          </div>
+        </div>
+      </header>
+
+      <main class="content-body">
+<h1>Student Guide (M1–M5)</h1>
+        <p class="lead">Everything you need to start a session, navigate the serpentine map, earn 3 stars per level, and resume safely across multiple days.</p>
+        <h2>1. Starting &amp; Resuming Progress</h2>
+        <ul>
+          <li><strong>New session:</strong> Enter your first name, last name, and optional group (for example, placeholder suggestions like <em>Justin Case</em> or <em>Esther Colero</em>).</li>
+          <li><strong>Save progress (<code>.zip</code>):</strong> Click <strong>Save progress (.zip)</strong> at any time to download a SHA-256-signed archive (<code>Learn_DB_&lt;Last&gt;_&lt;First&gt;.zip</code>).</li>
+          <li><strong>Resume another day:</strong> Choose the <em>Resume saved (.zip)</em> tab, select your file, confirm the SHA-256 verification badge, and continue with all tables, stars, and attempts intact.</li>
+        </ul>
+        <h2>2. Star Evaluation Rubric (1★ / 2★ / 3★)</h2>
+        <div class="table-wrap"><table><thead><tr><th>Level Type</th><th>1 ★ (Cleared)</th><th>2 ★ (Mastered)</th><th>3 ★ (Perfect)</th></tr></thead><tbody>
+          <tr><td><strong>World 1 (<code>N01</code>–<code>N07</code>)</strong></td><td>Guide + practice completed (&gt;= 60% accuracy)</td><td>&gt;= 80% first-try accuracy, &lt;= 1 hint, no revealed solution</td><td>100% first-try accuracy, 0 hints, Bonus solved</td></tr>
+          <tr><td><strong>SQL Guided (<code>N08</code>–<code>N14</code>, <code>N16</code>–<code>N18</code>, <code>N20</code>–<code>N22</code>, <code>N24</code>–<code>N27</code>)</strong></td><td>All core missions passed</td><td>All core missions, &lt;= 1 hint, no revealed solution, 0 critical errors</td><td>Core + Bonus, &lt;= 1 hint, no revealed solution, 0 critical errors</td></tr>
+          <tr><td><strong>Challenges (<code>N15</code>, <code>N19</code>, <code>N23</code>, <code>N28</code>)</strong></td><td><code>N15</code>: &gt;=6 · <code>N19</code>: &gt;=5 · <code>N23</code>: &gt;=5 · <code>N28</code>: &gt;=7</td><td><code>N15</code>: &gt;=9 · <code>N19</code>: &gt;=7 · <code>N23</code>: &gt;=7 · <code>N28</code>: &gt;=11 (no solution revealed)</td><td>100% milestones including Bonus, no solution revealed</td></tr>
+        </tbody></table></div>
+        <h2>3. The 5 Worlds</h2>
+        <ul>
+          <li><strong>M1 · Data Academy (<code>N01</code>–<code>N07</code>):</strong> Unstructured notes vs. tables, DBMS role, 4 synced data models, real engines, flat-table anomalies, <strong>Codd's Rules R0–R12</strong>, relational anatomy, live B-Tree vs. Full Scan simulator, and CRUD wheel.</li>
+          <li><strong>M2 · PixelVault (<code>N08</code>–<code>N15</code>):</strong> Build your own retro video game shop (anti-parrot custom rows!), constraints (Codd R10), compound filters, safe <code>UPDATE</code>/<code>DELETE</code>, and Challenge #1 (10 milestones with authorship signature).</li>
+          <li><strong>M3 · Codd Bank (<code>N16</code>–<code>N19</code>):</strong> ACID mini-guide, live amber banner for open <code>BEGIN</code> transactions, safe <code>ROLLBACK</code> drills, atomic transfers with <code>SAVEPOINT</code>/<code>ROLLBACK TO</code>, and Challenge #2 (8 milestones).</li>
+          <li><strong>M4 · Stats Arena (<code>N20</code>–<code>N23</code>):</strong> eSports match analytics, interactive <code>GROUP BY</code> bucket visualizer (<code>N21</code>), 7-stage <code>WHERE vs. HAVING</code> execution pipeline (<code>N22</code>), and Challenge #3 (8 milestones).</li>
+          <li><strong>M5 · Alexandria (<code>N24</code>–<code>N28</code>):</strong> Real <code>FOREIGN KEY</code> enforcement, FK diagram (<code>N24</code>), <code>INNER JOIN</code> key matcher (<code>N25</code>), <code>LEFT JOIN</code> <code>NULL</code> &amp; <code>COUNT(col)</code> comparator (<code>N26</code>), master multi-clause combo (<code>N27</code>), and Final Challenge #4 (12 milestones).</li>
+        </ul>
+        <h2>4. Policy A+B: Safety &amp; Improvement Mode</h2>
+        <p>Every SQL level gives you <strong>Undo last statement</strong> and <strong>Reset this level only</strong>. Replaying a cleared level opens in isolated <strong>Improvement Mode</strong>: your new attempt is appended as <code>Attempt 2</code> without breaking downstream levels. Need to rebuild later levels in the same World from scratch? Use the explicit <strong>Apply branch reset</strong> control.</p>
+        <h2>5. Portable <code>.zip</code> Anatomy</h2>
+        <pre><code>Aprende_BD_&lt;Last&gt;_&lt;First&gt;.zip
+├── Aprende_BD_&lt;Last&gt;_&lt;First&gt;.txt   (Human-readable report with Attempt 1..N)
+└── partida/
+    ├── estado.json                 (Progress, stars, telemetry &amp; integritySha256)
+    ├── historial_sql.log           (Chronological SQL execution log)
+    └── snapshots/&lt;Nxx&gt;_*.sqlite   (Real SQLite snapshots for multi-day resume)</code></pre>
+      </main>
+    </div>
+
+    <footer class="site-footer">
+      Miguel Páramos — <a href="https://www.miguelparamos.com" target="_blank" rel="noopener noreferrer">www.miguelparamos.com</a> ·
+      Aprende Bases de Datos under the <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener noreferrer">GNU GPLv3</a> ·
+      <a href="https://github.com/MParamos/AprendeBasesDeDatos" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </footer>
+  </div>
+  <script src="../js/docs.js"></script>
+</body>
+</html>

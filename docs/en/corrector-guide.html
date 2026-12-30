@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teacher Grader (/corrector) | Aprende Bases de Datos Docs</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/logo.svg">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="logo">
+      <a href="index.html" class="logo-brand">
+        <img src="../assets/logo.svg" alt="Aprende Bases de Datos" class="logo-mark">
+        <div>
+          <h2>ABD <span>Docs</span></h2>
+          <p>by Miguel Páramos</p>
+        </div>
+      </a>
+      <button type="button" class="mobile-menu-btn" aria-label="Toggle navigation menu" aria-expanded="false">☰</button>
+    </div>
+    <nav id="mobile-nav" aria-label="Primary">
+      <div class="nav-section-label">Guides</div>
+        <a href="index.html">🏠 Overview</a>
+        <a href="student-guide.html">🎮 Student Guide (M1–M5)</a>
+        <a href="corrector-guide.html" class="active" aria-current="page">📊 Teacher Grader (/corrector)</a>
+      <div class="nav-section-label">Engineering</div>
+        <a href="architecture.html">🧩 Technical Architecture</a>
+        <a href="deployment.html">🐳 Build, Deploy & Extending</a>
+        <a href="troubleshooting.html">🛠️ Troubleshooting</a>
+      <div class="nav-section-label">Project</div>
+        <a href="about.html">ℹ️ About, AI & License</a>
+        <a href="contact.html">✉️ Contact</a>
+        <a href="legal.html">⚖️ Legal Notice & Privacy</a>
+    </nav>
+  </aside>
+
+  <div class="main-wrapper">
+    <div class="main-content">
+      <header>
+        <div class="breadcrumbs">Teacher Grader (/corrector)</div>
+        <div class="header-actions">
+          <a href="https://github.com/MParamos/AprendeBasesDeDatos" target="_blank" rel="noopener noreferrer" class="repo-pill">GitHub Repository</a>
+          <div class="lang-selector" role="group" aria-label="Documentation language selector">
+            <a href="../es/corrector-guide.html" class="flag-btn flag-es is-dimmed" title="Español" aria-label="Español"></a>
+            <a href="../en/corrector-guide.html" class="flag-btn flag-en active" title="English" aria-label="English" aria-current="page"></a>
+            <a href="../fr/corrector-guide.html" class="flag-btn flag-fr is-dimmed" title="Français" aria-label="Français"></a>
+          </div>
+        </div>
+      </header>
+
+      <main class="content-body">
+<h1>Teacher Batch Grader (<code>/corrector</code>)</h1>
+        <p class="lead">Grade an entire classroom of student <code>.zip</code> submissions directly inside your browser — 100% RAM, zero uploads, full forensic checks, and OWASP-safe spreadsheet exports.</p>
+        <h2>1. Weighted Course Grade (0–10)</h2>
+        <pre><code>grade = (totalBestStars / 84) * 5.0 + (totalChallengeMilestones / 38) * 5.0</code></pre>
+        <h2>2. Forensic Alerts (5 Local + 3 Cross-Student)</h2>
+        <div class="table-wrap"><table><thead><tr><th>Code</th><th>Scope</th><th>Severity</th><th>Trigger Condition</th></tr></thead><tbody>
+          <tr><td><code>integrity_mismatch</code></td><td>Local</td><td>Error</td><td>Internal SHA-256 digest does not match <code>estado.json</code>, log, and snapshots.</td></tr>
+          <tr><td><code>zero_history_with_progress</code></td><td>Local</td><td>Warn</td><td>SQL progress or challenge milestones recorded with zero SQL history lines.</td></tr>
+          <tr><td><code>fast_completion</code></td><td>Local</td><td>Warn</td><td>&gt;= 10 SQL levels cleared in &lt; 180s or with fewer than <code>2 × levels</code> commands.</td></tr>
+          <tr><td><code>high_paste_ratio</code></td><td>Local</td><td>Warn</td><td>External paste ratio &gt;= 50% with at least 120 externally pasted characters.</td></tr>
+          <tr><td><code>signature_name_mismatch</code></td><td>Local</td><td>Warn</td><td>Challenge authorship samples (<code>N15</code>/<code>N19</code>/<code>N23</code>/<code>N28</code>) lack student name tokens.</td></tr>
+          <tr><td><code>duplicate_zip</code></td><td>Batch</td><td>Warn</td><td>Bit-for-bit identical <code>.zip</code> SHA-256 across two submissions (even if renamed).</td></tr>
+          <tr><td><code>duplicate_sql_history</code></td><td>Batch</td><td>Warn</td><td>Identical normalized SQL history across two distinct archives.</td></tr>
+          <tr><td><code>duplicate_custom_data</code></td><td>Batch</td><td>Warn</td><td>Identical creative sample fingerprint across two distinct archives.</td></tr>
+        </tbody></table></div>
+        <h2>3. Inspector, Labels &amp; OWASP CSV/TSV Export</h2>
+        <ul>
+          <li><strong>Attempt Inspector:</strong> Expand any student row to review all 5 World progress cards, challenge counters, forensic alerts, level-by-level <code>Attempt 1..N</code> SQL logs (highlighting <code>EXT PASTE</code> tags), and download the embedded <code>.txt</code> report.</li>
+          <li><strong>Teacher Labels (<code>teacher-labels.json</code>):</strong> Edit labels and private notes inline, then save/reload JSON keyed by archive SHA-256 (enforced <strong>2 MiB</strong> cap, null-prototype maps).</li>
+          <li><strong>OWASP CSV / TSV Export:</strong> 22 semicolon-delimited UTF-8 BOM CSV (CRLF) or tab-delimited TSV columns. Every cell passes through <code>sanitizeSpreadsheetCell</code>, neutralizing leading <code>=</code>, <code>+</code>, <code>-</code>, <code>@</code>, <code>\t</code>, and <code>\r</code> characters against formula injection.</li>
+        </ul>
+      </main>
+    </div>
+
+    <footer class="site-footer">
+      Miguel Páramos — <a href="https://www.miguelparamos.com" target="_blank" rel="noopener noreferrer">www.miguelparamos.com</a> ·
+      Aprende Bases de Datos under the <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener noreferrer">GNU GPLv3</a> ·
+      <a href="https://github.com/MParamos/AprendeBasesDeDatos" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </footer>
+  </div>
+  <script src="../js/docs.js"></script>
+</body>
+</html>

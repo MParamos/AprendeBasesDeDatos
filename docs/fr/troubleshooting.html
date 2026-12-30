@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dépannage | Aprende Bases de Datos Docs</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/logo.svg">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="logo">
+      <a href="index.html" class="logo-brand">
+        <img src="../assets/logo.svg" alt="Aprende Bases de Datos" class="logo-mark">
+        <div>
+          <h2>ABD <span>Docs</span></h2>
+          <p>par Miguel Páramos</p>
+        </div>
+      </a>
+      <button type="button" class="mobile-menu-btn" aria-label="Afficher ou masquer le menu" aria-expanded="false">☰</button>
+    </div>
+    <nav id="mobile-nav" aria-label="Primary">
+      <div class="nav-section-label">Guides</div>
+        <a href="index.html">🏠 Vue d'ensemble</a>
+        <a href="student-guide.html">🎮 Guide élève (M1–M5)</a>
+        <a href="corrector-guide.html">📊 Correcteur (/corrector)</a>
+      <div class="nav-section-label">Ingénierie</div>
+        <a href="architecture.html">🧩 Architecture technique</a>
+        <a href="deployment.html">🐳 Compilation et déploiement</a>
+        <a href="troubleshooting.html" class="active" aria-current="page">🛠️ Dépannage</a>
+      <div class="nav-section-label">Projet</div>
+        <a href="about.html">ℹ️ À propos, IA et licence</a>
+        <a href="contact.html">✉️ Contact</a>
+        <a href="legal.html">⚖️ Mentions légales & confidentialité</a>
+    </nav>
+  </aside>
+
+  <div class="main-wrapper">
+    <div class="main-content">
+      <header>
+        <div class="breadcrumbs">Dépannage</div>
+        <div class="header-actions">
+          <a href="https://github.com/MParamos/AprendeBasesDeDatos" target="_blank" rel="noopener noreferrer" class="repo-pill">Dépôt GitHub</a>
+          <div class="lang-selector" role="group" aria-label="Sélecteur de langue de la documentation">
+            <a href="../es/troubleshooting.html" class="flag-btn flag-es is-dimmed" title="Español" aria-label="Español"></a>
+            <a href="../en/troubleshooting.html" class="flag-btn flag-en is-dimmed" title="English" aria-label="English"></a>
+            <a href="../fr/troubleshooting.html" class="flag-btn flag-fr active" title="Français" aria-label="Français" aria-current="page"></a>
+          </div>
+        </div>
+      </header>
+
+      <main class="content-body">
+<h1>Dépannage</h1>
+        <p class="lead">Solutions rapides aux problèmes courants en classe, avec le moteur SQLite WASM, les archives <code>.zip</code> et le déploiement.</p>
+        <h2>1. SQLite WASM bloqué par la CSP</h2>
+        <p>Vérifiez que votre reverse proxy conserve <code>'wasm-unsafe-eval'</code> dans <code>script-src</code> depuis <code>docker/snippets/security-headers.conf</code>.</p>
+        <h2>2. Erreur <code>zip_err_sha_mismatch</code> à la reprise</h2>
+        <p>Toute modification manuelle de <code>partida/estado.json</code>, <code>historial_sql.log</code> ou d'un instantané invalide la signature SHA-256. L'enseignant peut toutefois ouvrir l'archive dans <code>/corrector</code> où elle est signalée en <code>integrity_mismatch</code>.</p>
+        <h2>3. <code>FOREIGN KEY constraint failed</code> dans Banque Codd (<code>N17</code>)</h2>
+        <p>Si vous avez réussi le Bonus de <code>N16</code>, <code>movimientos</code> référence <code>cuentas</code>. Avec <code>PRAGMA foreign_keys = ON</code>, <code>DELETE FROM cuentas;</code> est logiquement bloqué. Utilisez <code>UPDATE cuentas SET saldo = 0;</code> dans <code>BEGIN</code> avant <code>ROLLBACK;</code>.</p>
+        <h2>4. <code>aggregate_misuse</code> avec <code>WHERE COUNT(*) &gt; 2</code></h2>
+        <p>SQL évalue <code>WHERE</code> avant <code>GROUP BY</code>. Placez les filtres d'agrégation dans <code>HAVING</code> (voir le visualiseur de <code>N22</code>).</p>
+        <h2>5. <code>UPDATE</code> ou <code>DELETE</code> accidentel sans <code>WHERE</code></h2>
+        <p>Cliquez sur <strong>Annuler la dernière requête</strong> dans l'alerte rouge pour restaurer l'instantané précédent immédiatement.</p>
+      </main>
+    </div>
+
+    <footer class="site-footer">
+      Miguel Páramos — <a href="https://www.miguelparamos.com" target="_blank" rel="noopener noreferrer">www.miguelparamos.com</a> ·
+      Aprende Bases de Datos sous licence <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener noreferrer">GNU GPLv3</a> ·
+      <a href="https://github.com/MParamos/AprendeBasesDeDatos" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </footer>
+  </div>
+  <script src="../js/docs.js"></script>
+</body>
+</html>

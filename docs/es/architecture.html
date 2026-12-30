@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arquitectura técnica | Aprende Bases de Datos Docs</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/logo.svg">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="logo">
+      <a href="index.html" class="logo-brand">
+        <img src="../assets/logo.svg" alt="Aprende Bases de Datos" class="logo-mark">
+        <div>
+          <h2>ABD <span>Docs</span></h2>
+          <p>por Miguel Páramos</p>
+        </div>
+      </a>
+      <button type="button" class="mobile-menu-btn" aria-label="Abrir o cerrar menú de navegación" aria-expanded="false">☰</button>
+    </div>
+    <nav id="mobile-nav" aria-label="Primary">
+      <div class="nav-section-label">Guías</div>
+        <a href="index.html">🏠 Resumen</a>
+        <a href="student-guide.html">🎮 Guía del alumnado (M1–M5)</a>
+        <a href="corrector-guide.html">📊 Corrector docente (/corrector)</a>
+      <div class="nav-section-label">Ingeniería</div>
+        <a href="architecture.html" class="active" aria-current="page">🧩 Arquitectura técnica</a>
+        <a href="deployment.html">🐳 Compilación y despliegue</a>
+        <a href="troubleshooting.html">🛠️ Resolución de problemas</a>
+      <div class="nav-section-label">Proyecto</div>
+        <a href="about.html">ℹ️ Acerca de, IA y licencia</a>
+        <a href="contact.html">✉️ Contacto</a>
+        <a href="legal.html">⚖️ Aviso legal y privacidad</a>
+    </nav>
+  </aside>
+
+  <div class="main-wrapper">
+    <div class="main-content">
+      <header>
+        <div class="breadcrumbs">Arquitectura técnica</div>
+        <div class="header-actions">
+          <a href="https://github.com/MParamos/AprendeBasesDeDatos" target="_blank" rel="noopener noreferrer" class="repo-pill">Repositorio GitHub</a>
+          <div class="lang-selector" role="group" aria-label="Selector de idioma de la documentación">
+            <a href="../es/architecture.html" class="flag-btn flag-es active" title="Español" aria-label="Español" aria-current="page"></a>
+            <a href="../en/architecture.html" class="flag-btn flag-en is-dimmed" title="English" aria-label="English"></a>
+            <a href="../fr/architecture.html" class="flag-btn flag-fr is-dimmed" title="Français" aria-label="Français"></a>
+          </div>
+        </div>
+      </header>
+
+      <main class="content-body">
+<h1>Arquitectura técnica</h1>
+        <p class="lead">Diseñada con una separación estricta entre la capa pura de dominio, el motor SQLite WASM, el contenido desacoplado por Mundos y los renderizadores de interfaz.</p>
+        <h2>Estructura de directorios</h2>
+        <pre><code>AprendeBasesDeDatos/
+├── shared/curriculumManifest.ts   # Fuente única de verdad (5 mundos, 28 niveles, 84★)
+├── web/
+│   ├── vendor/sqljs/              # sql.js@1.17.0 WASM fijado localmente (cero CDN)
+│   ├── index.html                 # Laboratorio principal
+│   ├── corrector.html             # Corrector docente local
+│   ├── styles/{main,corrector}.css
+│   └── src/
+│       ├── domain/                # 100 % puro (cero imports DOM/UI/engine)
+│       ├── engine/                # sqlJsRuntime, snapshotManager, transactionTracker...
+│       ├── levels/world{1..5}/    # Contenido declarativo desacoplado por Mundo
+│       ├── session/               # GameSessionController en RAM
+│       ├── ui/                    # Mapa, steppers, taller SQL, 5 visualizadores
+│       └── corrector/             # Interfaz, controlador, inspector e i18n trilingüe
+├── docs/                          # Documentación trilingüe GitHub Pages (en/es/fr)
+├── scripts/                       # build-web.ts y batería Playwright E2E
+└── tests/{unit,integration}/      # Tests unitarios + integración WASM real</code></pre>
+        <h2>Garantías clave de ingeniería</h2>
+        <ul>
+          <li><strong>Frontera pura de dominio:</strong> <code>tests/unit/domainBoundary.test.ts</code> impide importaciones desde <code>i18n/</code>, <code>ui/</code>, <code>engine/</code>, <code>levels/</code>, <code>session/</code> o <code>corrector/</code> y prohíbe <code>window</code>, <code>document</code>, <code>localStorage</code> y <code>sessionStorage</code> en <code>web/src/domain/</code>.</li>
+          <li><strong>Codec ZIP endurecido (<code>fflate@0.8.4</code>):</strong> tope preflight de 16 MiB, descompresión en streaming (máx. 1000 entradas, 32 MiB/entrada, 64 MiB totales, 4 MiB informe raíz), firma mágica PK, diccionarios sin prototipo, anti-traversal, validación de esquema y SHA-256 con Web Crypto.</li>
+          <li><strong>Seguridad y traducción SQL:</strong> <code>sqlClauseInspector.ts</code> limpia comentarios y literales antes de inspeccionar cláusulas; <code>sqlErrorTranslator.ts</code> traduce errores a ES/EN/FR con sugerencias Damerau-Levenshtein.</li>
+          <li><strong>Sin TTS en v1:</strong> las guías de Mundo 1 usan <code>InfographicStep</code> declarativo para poder añadir narración en v2 sin reescribir contenido.</li>
+        </ul>
+      </main>
+    </div>
+
+    <footer class="site-footer">
+      Miguel Páramos — <a href="https://www.miguelparamos.com" target="_blank" rel="noopener noreferrer">www.miguelparamos.com</a> ·
+      Aprende Bases de Datos bajo licencia <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener noreferrer">GNU GPLv3</a> ·
+      <a href="https://github.com/MParamos/AprendeBasesDeDatos" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </footer>
+  </div>
+  <script src="../js/docs.js"></script>
+</body>
+</html>

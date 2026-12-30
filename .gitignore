@@ -1,0 +1,10 @@
+# Compiled build artifacts and workspace dependencies (not tracked in Git)
+dist/
+web/dist/
+node_modules/
+
+# Local environment files, logs, and OS metadata
+.env
+*.log
+.DS_Store
+Thumbs.db

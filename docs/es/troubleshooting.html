@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resolución de problemas | Aprende Bases de Datos Docs</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/logo.svg">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="logo">
+      <a href="index.html" class="logo-brand">
+        <img src="../assets/logo.svg" alt="Aprende Bases de Datos" class="logo-mark">
+        <div>
+          <h2>ABD <span>Docs</span></h2>
+          <p>por Miguel Páramos</p>
+        </div>
+      </a>
+      <button type="button" class="mobile-menu-btn" aria-label="Abrir o cerrar menú de navegación" aria-expanded="false">☰</button>
+    </div>
+    <nav id="mobile-nav" aria-label="Primary">
+      <div class="nav-section-label">Guías</div>
+        <a href="index.html">🏠 Resumen</a>
+        <a href="student-guide.html">🎮 Guía del alumnado (M1–M5)</a>
+        <a href="corrector-guide.html">📊 Corrector docente (/corrector)</a>
+      <div class="nav-section-label">Ingeniería</div>
+        <a href="architecture.html">🧩 Arquitectura técnica</a>
+        <a href="deployment.html">🐳 Compilación y despliegue</a>
+        <a href="troubleshooting.html" class="active" aria-current="page">🛠️ Resolución de problemas</a>
+      <div class="nav-section-label">Proyecto</div>
+        <a href="about.html">ℹ️ Acerca de, IA y licencia</a>
+        <a href="contact.html">✉️ Contacto</a>
+        <a href="legal.html">⚖️ Aviso legal y privacidad</a>
+    </nav>
+  </aside>
+
+  <div class="main-wrapper">
+    <div class="main-content">
+      <header>
+        <div class="breadcrumbs">Resolución de problemas</div>
+        <div class="header-actions">
+          <a href="https://github.com/MParamos/AprendeBasesDeDatos" target="_blank" rel="noopener noreferrer" class="repo-pill">Repositorio GitHub</a>
+          <div class="lang-selector" role="group" aria-label="Selector de idioma de la documentación">
+            <a href="../es/troubleshooting.html" class="flag-btn flag-es active" title="Español" aria-label="Español" aria-current="page"></a>
+            <a href="../en/troubleshooting.html" class="flag-btn flag-en is-dimmed" title="English" aria-label="English"></a>
+            <a href="../fr/troubleshooting.html" class="flag-btn flag-fr is-dimmed" title="Français" aria-label="Français"></a>
+          </div>
+        </div>
+      </header>
+
+      <main class="content-body">
+<h1>Resolución de problemas</h1>
+        <p class="lead">Soluciones directas a los incidencias más habituales de aula, motor SQLite WASM, verificación SHA-256 y despliegue.</p>
+        <h2>1. SQLite WASM bloqueado por Content-Security-Policy</h2>
+        <p>Comprueba que el proxy inverso mantiene <code>'wasm-unsafe-eval'</code> en <code>script-src</code> según <code>docker/snippets/security-headers.conf</code>.</p>
+        <h2>2. Error <code>zip_err_sha_mismatch</code> al reanudar un <code>.zip</code></h2>
+        <p>Cualquier modificación manual en <code>partida/estado.json</code>, <code>historial_sql.log</code> o en un snapshot rompe la firma SHA-256. El alumnado debe cargar un archivo original sin alterar; el profesorado sí puede abrirlo en <code>/corrector</code> marcado como <code>integrity_mismatch</code>.</p>
+        <h2>3. <code>FOREIGN KEY constraint failed</code> en Banco Codd (<code>N17</code>)</h2>
+        <p>Si completaste el Bonus de <code>N16</code>, la tabla <code>movimientos</code> referencia a <code>cuentas</code>. Con <code>PRAGMA foreign_keys = ON</code>, <code>DELETE FROM cuentas;</code> queda bloqueado correctamente. Usa <code>UPDATE cuentas SET saldo = 0;</code> dentro de <code>BEGIN</code> (o borra antes <code>movimientos</code>) y luego ejecuta <code>ROLLBACK;</code>.</p>
+        <h2>4. <code>aggregate_misuse</code> con <code>WHERE COUNT(*) &gt; 2</code></h2>
+        <p>SQL ejecuta <code>WHERE</code> antes que <code>GROUP BY</code>. Mueve las condiciones agregadas a <code>HAVING</code> (consulta el visualizador de 7 etapas en <code>N22</code>).</p>
+        <h2>5. <code>UPDATE</code> o <code>DELETE</code> accidental sin <code>WHERE</code></h2>
+        <p>Pulsa <strong>Deshacer última sentencia</strong> en la alerta roja para restaurar el estado previo al instante. El error crítico queda registrado en ese intento salvo que reinicies la pantalla limpia con <strong>Reiniciar solo esta pantalla</strong>.</p>
+      </main>
+    </div>
+
+    <footer class="site-footer">
+      Miguel Páramos — <a href="https://www.miguelparamos.com" target="_blank" rel="noopener noreferrer">www.miguelparamos.com</a> ·
+      Aprende Bases de Datos bajo licencia <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener noreferrer">GNU GPLv3</a> ·
+      <a href="https://github.com/MParamos/AprendeBasesDeDatos" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </footer>
+  </div>
+  <script src="../js/docs.js"></script>
+</body>
+</html>

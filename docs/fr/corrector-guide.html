@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Correcteur (/corrector) | Aprende Bases de Datos Docs</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/logo.svg">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="logo">
+      <a href="index.html" class="logo-brand">
+        <img src="../assets/logo.svg" alt="Aprende Bases de Datos" class="logo-mark">
+        <div>
+          <h2>ABD <span>Docs</span></h2>
+          <p>par Miguel Páramos</p>
+        </div>
+      </a>
+      <button type="button" class="mobile-menu-btn" aria-label="Afficher ou masquer le menu" aria-expanded="false">☰</button>
+    </div>
+    <nav id="mobile-nav" aria-label="Primary">
+      <div class="nav-section-label">Guides</div>
+        <a href="index.html">🏠 Vue d'ensemble</a>
+        <a href="student-guide.html">🎮 Guide élève (M1–M5)</a>
+        <a href="corrector-guide.html" class="active" aria-current="page">📊 Correcteur (/corrector)</a>
+      <div class="nav-section-label">Ingénierie</div>
+        <a href="architecture.html">🧩 Architecture technique</a>
+        <a href="deployment.html">🐳 Compilation et déploiement</a>
+        <a href="troubleshooting.html">🛠️ Dépannage</a>
+      <div class="nav-section-label">Projet</div>
+        <a href="about.html">ℹ️ À propos, IA et licence</a>
+        <a href="contact.html">✉️ Contact</a>
+        <a href="legal.html">⚖️ Mentions légales & confidentialité</a>
+    </nav>
+  </aside>
+
+  <div class="main-wrapper">
+    <div class="main-content">
+      <header>
+        <div class="breadcrumbs">Correcteur (/corrector)</div>
+        <div class="header-actions">
+          <a href="https://github.com/MParamos/AprendeBasesDeDatos" target="_blank" rel="noopener noreferrer" class="repo-pill">Dépôt GitHub</a>
+          <div class="lang-selector" role="group" aria-label="Sélecteur de langue de la documentation">
+            <a href="../es/corrector-guide.html" class="flag-btn flag-es is-dimmed" title="Español" aria-label="Español"></a>
+            <a href="../en/corrector-guide.html" class="flag-btn flag-en is-dimmed" title="English" aria-label="English"></a>
+            <a href="../fr/corrector-guide.html" class="flag-btn flag-fr active" title="Français" aria-label="Français" aria-current="page"></a>
+          </div>
+        </div>
+      </header>
+
+      <main class="content-body">
+<h1>Correcteur local par lots (<code>/corrector</code>)</h1>
+        <p class="lead">Corrigez l'ensemble des archives <code>.zip</code> de votre classe directement dans le navigateur : 100 % RAM, zéro envoi serveur, contrôles forensiques et export CSV/TSV protégé OWASP.</p>
+        <h2>1. Note indicative pondérée (0–10)</h2>
+        <pre><code>note = (etoilesTotales / 84) * 5.0 + (jalonsDefis / 38) * 5.0</code></pre>
+        <h2>2. Alertes forensiques (5 locales + 3 croisées)</h2>
+        <div class="table-wrap"><table><thead><tr><th>Code</th><th>Portée</th><th>Gravité</th><th>Déclencheur</th></tr></thead><tbody>
+          <tr><td><code>integrity_mismatch</code></td><td>Locale</td><td>Erreur</td><td>L'empreinte SHA-256 interne ne correspond pas au contenu.</td></tr>
+          <tr><td><code>zero_history_with_progress</code></td><td>Locale</td><td>Alerte</td><td>Progression SQL enregistrée sans requête dans <code>historial_sql.log</code>.</td></tr>
+          <tr><td><code>fast_completion</code></td><td>Locale</td><td>Alerte</td><td>&gt;= 10 niveaux SQL réussis en &lt; 180 s ou avec moins de <code>2 × niveaux</code> requêtes.</td></tr>
+          <tr><td><code>high_paste_ratio</code></td><td>Locale</td><td>Alerte</td><td>Collage externe &gt;= 50 % avec au moins 120 caractères collés depuis l'extérieur.</td></tr>
+          <tr><td><code>signature_name_mismatch</code></td><td>Locale</td><td>Alerte</td><td>Les signatures des défis (<code>N15</code>/<code>N19</code>/<code>N23</code>/<code>N28</code>) ne contiennent aucun jeton du nom.</td></tr>
+          <tr><td><code>duplicate_zip</code></td><td>Lot</td><td>Alerte</td><td>Archive <code>.zip</code> identique bit à bit (SHA-256), même renommée.</td></tr>
+          <tr><td><code>duplicate_sql_history</code></td><td>Lot</td><td>Alerte</td><td>Historique SQL normalisé identique entre deux archives distinctes.</td></tr>
+          <tr><td><code>duplicate_custom_data</code></td><td>Lot</td><td>Alerte</td><td>Empreinte identique des données libres entre deux rendus distincts.</td></tr>
+        </tbody></table></div>
+        <h2>3. Inspecteur, étiquettes et export OWASP</h2>
+        <ul>
+          <li><strong>Inspecteur détaillé :</strong> dépliez un élève pour voir les 5 Mondes, les jalons des défis, les alertes, les accordéons <code>Tentative 1..N</code> (avec badges <code>COLLAGE EXT</code>) et télécharger le rapport <code>.txt</code> intégré.</li>
+          <li><strong>Étiquettes enseignant (<code>teacher-labels.json</code>) :</strong> indexées par SHA-256, import/export limité à <strong>2 Mio</strong>.</li>
+          <li><strong>Export CSV / TSV sécurisé :</strong> 22 colonnes CSV UTF-8 BOM (<code>;</code>, CRLF) ou TSV, protégées par <code>sanitizeSpreadsheetCell</code> contre l'injection de formules (<code>=</code>, <code>+</code>, <code>-</code>, <code>@</code>, <code>\t</code>, <code>\r</code>).</li>
+        </ul>
+      </main>
+    </div>
+
+    <footer class="site-footer">
+      Miguel Páramos — <a href="https://www.miguelparamos.com" target="_blank" rel="noopener noreferrer">www.miguelparamos.com</a> ·
+      Aprende Bases de Datos sous licence <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener noreferrer">GNU GPLv3</a> ·
+      <a href="https://github.com/MParamos/AprendeBasesDeDatos" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </footer>
+  </div>
+  <script src="../js/docs.js"></script>
+</body>
+</html>

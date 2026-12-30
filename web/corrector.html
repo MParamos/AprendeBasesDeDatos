@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<!--
+  Aprende Bases de Datos — Local Batch Submission Grader (`/corrector` and `/corrector/`).
+  Note: Keep `./assets/...` and `href="./"` literal; `scripts/build-web.ts` rewrites them
+  to content-hashed paths for both `dist/corrector.html` and `dist/corrector/index.html`.
+-->
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Corrector Masivo — Aprende Bases de Datos</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0f19'/%3E%3Cellipse cx='16' cy='9' rx='9' ry='3.5' fill='%2310b981'/%3E%3Cpath d='M7 9v14c0 2 4 3.5 9 3.5s9-1.5 9-3.5V9' fill='none' stroke='%2310b981' stroke-width='2'/%3E%3C/svg%3E" />
+  <!-- Fingerprinted by scripts/build-web.ts -->
+  <link rel="stylesheet" href="./assets/main.css" />
+  <link rel="stylesheet" href="./assets/corrector.css" />
+  <script type="module" src="./assets/corrector.js"></script>
+</head>
+<body class="corrector-body">
+  <div class="video-container" aria-hidden="true">
+    <video id="bg-video" autoplay muted loop playsinline>
+      <source src="/video/fondowebcomprimido.mp4" type="video/mp4" />
+    </video>
+  </div>
+
+  <div class="app-shell">
+    <header class="site-header">
+      <div class="header-inner corrector-header-inner">
+        <div class="corrector-brand">
+          <a href="./" data-sim-link="true" class="brand-logo-link" data-ci18n-title="header_back_title" title="Volver a Aprende Bases de Datos">
+            <img src="./assets/logo-aprende-bases-de-datos.svg" alt="Aprende Bases de Datos" class="brand-logo" />
+          </a>
+          <div class="corrector-title-group">
+            <h1 class="corrector-title" data-ci18n="header_title">Corrector masivo de entregas (.zip)</h1>
+            <p class="corrector-subtitle" data-ci18n="header_subtitle">5 Mundos · 28 pantallas · 84 ★ · 100 % local en RAM</p>
+          </div>
+        </div>
+        <div class="corrector-header-actions">
+          <div id="correctorHeaderLang"></div>
+          <span class="corrector-privacy-pill" data-ci18n="header_privacy_pill" data-ci18n-title="header_privacy_title" title="Ningún archivo, nombre ni consulta sale de tu equipo">🔒 100 % local</span>
+          <a href="./" data-sim-link="true" class="btn btn-secondary btn-sm" data-ci18n="header_back_btn">← Volver al laboratorio</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="correctorRoot" class="corrector-main">
+      <section id="dropZone" class="corrector-dropzone" tabindex="0" role="button" data-ci18n-aria-label="dropzone_aria" aria-label="Seleccionar o arrastrar archivos .zip de alumnos">
+        <input id="zipFilesInput" type="file" accept=".zip,application/zip" multiple class="sr-only" />
+        <div class="dropzone-icon" aria-hidden="true">📦</div>
+        <div class="dropzone-copy">
+          <p class="dropzone-heading" data-ci18n-html="dropzone_heading_html">Arrastra aquí los archivos <code>.zip</code> del alumnado o haz clic para seleccionarlos</p>
+          <p class="dropzone-hint" data-ci18n-html="dropzone_hint_html">Admite entregas en <strong>ES / EN / FR</strong> y permite seguir añadiendo archivos al lote en memoria.</p>
+        </div>
+      </section>
+
+      <section id="summaryStrip" class="corrector-summary" data-ci18n-aria-label="summary_aria" aria-label="Resumen estadístico del lote"></section>
+
+      <section class="corrector-toolbar" data-ci18n-aria-label="toolbar_aria" aria-label="Controles del lote">
+        <div class="toolbar-group toolbar-filters" role="group" data-ci18n-aria-label="filter_group_aria" aria-label="Filtrar entregas">
+          <button type="button" class="filter-chip is-active" data-filter="all">Todos (0)</button>
+          <button type="button" class="filter-chip" data-filter="completed100">Completados 100 % (0)</button>
+          <button type="button" class="filter-chip" data-filter="warnings">Con alertas (0)</button>
+          <button type="button" class="filter-chip" data-filter="errors">Con error (0)</button>
+        </div>
+
+        <div class="toolbar-group toolbar-search-sort">
+          <input id="searchInput" type="search" class="corrector-input" data-ci18n-placeholder="search_placeholder" data-ci18n-aria-label="search_aria" placeholder="Buscar por etiqueta, alumno, grupo o archivo..." aria-label="Buscar entregas" />
+          <select id="sortSelect" class="corrector-select" data-ci18n-aria-label="sort_aria" aria-label="Ordenar entregas">
+            <option value="order" data-ci18n="sort_order">Orden de carga</option>
+            <option value="label" data-ci18n="sort_label">Etiqueta profe (A-Z)</option>
+            <option value="score_desc" data-ci18n="sort_score_desc">Nota (mayor a menor)</option>
+            <option value="score_asc" data-ci18n="sort_score_asc">Nota (menor a mayor)</option>
+            <option value="stars_desc" data-ci18n="sort_stars_desc">Estrellas (mayor a menor)</option>
+            <option value="warnings" data-ci18n="sort_warnings">Con alertas primero</option>
+          </select>
+        </div>
+
+        <div class="toolbar-group toolbar-exports">
+          <button type="button" id="exportCsvBtn" class="btn btn-primary btn-sm" data-ci18n="btn_export_csv" disabled>Exportar CSV (Excel)</button>
+          <button type="button" id="copyTsvBtn" class="btn btn-secondary btn-sm" data-ci18n="btn_copy_tsv" disabled>Copiar TSV</button>
+          <button type="button" id="exportLabelsBtn" class="btn btn-secondary btn-sm" data-ci18n="btn_export_labels" disabled>Guardar etiquetas (.json)</button>
+          <button type="button" id="importLabelsBtn" class="btn btn-secondary btn-sm" data-ci18n="btn_import_labels">Cargar etiquetas (.json)</button>
+          <input id="importLabelsInput" type="file" accept=".json,application/json" class="sr-only" />
+          <button type="button" id="clearBatchBtn" class="btn btn-secondary btn-sm" data-ci18n="btn_clear_batch" disabled>Limpiar lote</button>
+        </div>
+      </section>
+
+      <div id="statusToast" class="corrector-toast is-hidden" role="status" aria-live="polite"></div>
+
+      <section class="corrector-table-card" data-ci18n-aria-label="table_aria" aria-label="Resultados de corrección">
+        <div id="emptyState" class="corrector-empty" data-ci18n-html="empty_state_html">
+          Aún no hay entregas cargadas. Suelta arriba uno o varios archivos <code>.zip</code> para corregirlos en tu navegador.
+        </div>
+        <div id="tableWrapper" class="corrector-table-wrapper is-hidden">
+          <table class="corrector-table">
+            <thead>
+              <tr id="resultsHeadRow"></tr>
+            </thead>
+            <tbody id="resultsBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer id="correctorFooter" class="site-footer"></footer>
+  </div>
+</body>
+</html>

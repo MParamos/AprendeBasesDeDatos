@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Architecture technique | Aprende Bases de Datos Docs</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/logo.svg">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="logo">
+      <a href="index.html" class="logo-brand">
+        <img src="../assets/logo.svg" alt="Aprende Bases de Datos" class="logo-mark">
+        <div>
+          <h2>ABD <span>Docs</span></h2>
+          <p>par Miguel Páramos</p>
+        </div>
+      </a>
+      <button type="button" class="mobile-menu-btn" aria-label="Afficher ou masquer le menu" aria-expanded="false">☰</button>
+    </div>
+    <nav id="mobile-nav" aria-label="Primary">
+      <div class="nav-section-label">Guides</div>
+        <a href="index.html">🏠 Vue d'ensemble</a>
+        <a href="student-guide.html">🎮 Guide élève (M1–M5)</a>
+        <a href="corrector-guide.html">📊 Correcteur (/corrector)</a>
+      <div class="nav-section-label">Ingénierie</div>
+        <a href="architecture.html" class="active" aria-current="page">🧩 Architecture technique</a>
+        <a href="deployment.html">🐳 Compilation et déploiement</a>
+        <a href="troubleshooting.html">🛠️ Dépannage</a>
+      <div class="nav-section-label">Projet</div>
+        <a href="about.html">ℹ️ À propos, IA et licence</a>
+        <a href="contact.html">✉️ Contact</a>
+        <a href="legal.html">⚖️ Mentions légales & confidentialité</a>
+    </nav>
+  </aside>
+
+  <div class="main-wrapper">
+    <div class="main-content">
+      <header>
+        <div class="breadcrumbs">Architecture technique</div>
+        <div class="header-actions">
+          <a href="https://github.com/MParamos/AprendeBasesDeDatos" target="_blank" rel="noopener noreferrer" class="repo-pill">Dépôt GitHub</a>
+          <div class="lang-selector" role="group" aria-label="Sélecteur de langue de la documentation">
+            <a href="../es/architecture.html" class="flag-btn flag-es is-dimmed" title="Español" aria-label="Español"></a>
+            <a href="../en/architecture.html" class="flag-btn flag-en is-dimmed" title="English" aria-label="English"></a>
+            <a href="../fr/architecture.html" class="flag-btn flag-fr active" title="Français" aria-label="Français" aria-current="page"></a>
+          </div>
+        </div>
+      </header>
+
+      <main class="content-body">
+<h1>Architecture technique</h1>
+        <p class="lead">Conçue autour d'une séparation stricte entre le domaine pur, le moteur SQLite WASM, les modules pédagogiques par Monde et l'interface navigateur.</p>
+        <h2>Arborescence du projet</h2>
+        <pre><code>AprendeBasesDeDatos/
+├── shared/curriculumManifest.ts   # Source unique (5 mondes, 28 niveaux, 84★)
+├── web/
+│   ├── vendor/sqljs/              # sql.js@1.17.0 WASM embarqué (zéro CDN)
+│   ├── index.html                 # Laboratoire principal
+│   ├── corrector.html             # Correcteur local
+│   ├── styles/{main,corrector}.css
+│   └── src/
+│       ├── domain/                # 100 % pur (zéro import DOM/UI/engine)
+│       ├── engine/                # sqlJsRuntime, snapshotManager, transactionTracker...
+│       ├── levels/world{1..5}/    # Contenu déclaratif par Monde
+│       ├── session/               # GameSessionController en RAM
+│       ├── ui/                    # Carte, steppers, atelier SQL, 5 visualiseurs
+│       └── corrector/             # UI, contrôleur, inspecteur et i18n trilingue
+├── docs/                          # Documentation trilingue GitHub Pages (en/es/fr)
+├── scripts/                       # build-web.ts et suite Playwright E2E
+└── tests/{unit,integration}/      # Tests unitaires + intégration WASM réelle</code></pre>
+        <h2>Garanties techniques</h2>
+        <ul>
+          <li><strong>Domaine strictement pur :</strong> <code>tests/unit/domainBoundary.test.ts</code> interdit tout import depuis <code>i18n/</code>, <code>ui/</code>, <code>engine/</code>, <code>levels/</code>, <code>session/</code> ou <code>corrector/</code> ainsi que <code>window</code>, <code>document</code>, <code>localStorage</code> et <code>sessionStorage</code> dans <code>web/src/domain/</code>.</li>
+          <li><strong>Codec ZIP durci (<code>fflate@0.8.4</code>) :</strong> limite pré-lecture 16 Mio, flux borné (1000 entrées, 32 Mio/entrée, 64 Mio décompressé, 4 Mio rapport), signature PK, cartes sans prototype, anti-traversal, validation de schéma et SHA-256 Web Crypto.</li>
+          <li><strong>Analyse et traduction SQL :</strong> <code>sqlClauseInspector.ts</code> retire commentaires et chaînes avant analyse ; <code>sqlErrorTranslator.ts</code> traduit les diagnostics en ES/EN/FR avec distance Damerau-Levenshtein.</li>
+          <li><strong>Sans TTS en v1 :</strong> la structure déclarative <code>InfographicStep</code> prépare une narration audio optionnelle en v2.</li>
+        </ul>
+      </main>
+    </div>
+
+    <footer class="site-footer">
+      Miguel Páramos — <a href="https://www.miguelparamos.com" target="_blank" rel="noopener noreferrer">www.miguelparamos.com</a> ·
+      Aprende Bases de Datos sous licence <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener noreferrer">GNU GPLv3</a> ·
+      <a href="https://github.com/MParamos/AprendeBasesDeDatos" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </footer>
+  </div>
+  <script src="../js/docs.js"></script>
+</body>
+</html>

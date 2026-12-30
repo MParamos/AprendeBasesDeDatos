@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vue d'ensemble | Aprende Bases de Datos Docs</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/logo.svg">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="logo">
+      <a href="index.html" class="logo-brand">
+        <img src="../assets/logo.svg" alt="Aprende Bases de Datos" class="logo-mark">
+        <div>
+          <h2>ABD <span>Docs</span></h2>
+          <p>par Miguel Páramos</p>
+        </div>
+      </a>
+      <button type="button" class="mobile-menu-btn" aria-label="Afficher ou masquer le menu" aria-expanded="false">☰</button>
+    </div>
+    <nav id="mobile-nav" aria-label="Primary">
+      <div class="nav-section-label">Guides</div>
+        <a href="index.html" class="active" aria-current="page">🏠 Vue d'ensemble</a>
+        <a href="student-guide.html">🎮 Guide élève (M1–M5)</a>
+        <a href="corrector-guide.html">📊 Correcteur (/corrector)</a>
+      <div class="nav-section-label">Ingénierie</div>
+        <a href="architecture.html">🧩 Architecture technique</a>
+        <a href="deployment.html">🐳 Compilation et déploiement</a>
+        <a href="troubleshooting.html">🛠️ Dépannage</a>
+      <div class="nav-section-label">Projet</div>
+        <a href="about.html">ℹ️ À propos, IA et licence</a>
+        <a href="contact.html">✉️ Contact</a>
+        <a href="legal.html">⚖️ Mentions légales & confidentialité</a>
+    </nav>
+  </aside>
+
+  <div class="main-wrapper">
+    <div class="main-content">
+      <header>
+        <div class="breadcrumbs">Vue d'ensemble</div>
+        <div class="header-actions">
+          <a href="https://github.com/MParamos/AprendeBasesDeDatos" target="_blank" rel="noopener noreferrer" class="repo-pill">Dépôt GitHub</a>
+          <div class="lang-selector" role="group" aria-label="Sélecteur de langue de la documentation">
+            <a href="../es/index.html" class="flag-btn flag-es is-dimmed" title="Español" aria-label="Español"></a>
+            <a href="../en/index.html" class="flag-btn flag-en is-dimmed" title="English" aria-label="English"></a>
+            <a href="../fr/index.html" class="flag-btn flag-fr active" title="Français" aria-label="Français" aria-current="page"></a>
+          </div>
+        </div>
+      </header>
+
+      <main class="content-body">
+<h1>Aprende Bases de Datos</h1>
+        <p class="lead">
+          Plateforme éducative 100 % statique exécutée dans le navigateur pour apprendre <strong>les bases de données relationnelles et SQL à partir de zéro</strong>, propulsée par <strong>SQLite 3 réel en WebAssembly (<code>sql.js</code>)</strong> et accompagnée d'un correcteur local sans serveur (<code>/corrector</code>).
+        </p>
+        <div class="badge-row">
+          <span class="badge">100 % RAM du navigateur (SQLite WASM)</span>
+          <span class="badge badge-cyan">Zéro donnée serveur</span>
+          <span class="badge">5 Mondes · 28 niveaux · 84 ★</span>
+          <span class="badge badge-cyan">Trilingue : FR · ES · EN</span>
+          <span class="badge">GNU GPLv3</span>
+        </div>
+        <div class="card-grid">
+          <div class="card"><h3>SQLite réel sans installation</h3><p><code>sql.js@1.17.0</code> embarqué (zéro CDN) exécute SQLite 3 en mémoire vive avec <code>PRAGMA foreign_keys = ON</code> activé en permanence.</p></div>
+          <div class="card"><h3>Confidentialité scolaire absolue</h3><p>Zéro backend, zéro compte, zéro cookie de suivi et zéro <code>localStorage</code>/<code>sessionStorage</code>/<code>IndexedDB</code>. La progression circule en <code>.zip</code> signé.</p></div>
+          <div class="card"><h3>Parcours ludifié en 5 Mondes</h3><p>Infographies interactives (règles de Codd R0–R12), diffs en direct, bandeaux ACID, 5 visualiseurs SQL et 4 défis autonomes (38 jalons).</p></div>
+          <div class="card"><h3>Correcteur local (<code>/corrector</code>)</h3><p>Déposez les <code>.zip</code> de toute la classe pour contrôler SHA-256, 8 alertes forensiques, l'historique des tentatives et exporter en CSV/TSV OWASP.</p></div>
+        </div>
+        <h2>Aperçu du programme</h2>
+        <div class="table-wrap"><table><thead><tr><th>Monde</th><th>Thème</th><th>Niveaux</th><th>Étoiles</th><th>Persistance</th><th>Jalons des défis</th></tr></thead><tbody>
+          <tr><td><strong>M1</strong></td><td>Académie des Données</td><td><code>N01</code>–<code>N07</code></td><td>21 ★</td><td>Conceptuel (sans BDD)</td><td>—</td></tr>
+          <tr><td><strong>M2</strong></td><td>PixelVault</td><td><code>N08</code>–<code>N15</code></td><td>24 ★</td><td>Chaîne + vierge <code>N15</code></td><td><code>N15</code> : 10</td></tr>
+          <tr><td><strong>M3</strong></td><td>Banque Codd</td><td><code>N16</code>–<code>N19</code></td><td>12 ★</td><td>Chaîne + vierge <code>N19</code></td><td><code>N19</code> : 8</td></tr>
+          <tr><td><strong>M4</strong></td><td>Arène Statistique</td><td><code>N20</code>–<code>N23</code></td><td>12 ★</td><td>Chaîne + vierge <code>N23</code></td><td><code>N23</code> : 8</td></tr>
+          <tr><td><strong>M5</strong></td><td>Alexandrie</td><td><code>N24</code>–<code>N28</code></td><td>15 ★</td><td>Chaîne + vierge <code>N28</code></td><td><code>N28</code> : 12</td></tr>
+        </tbody></table></div>
+        <div class="alert alert-success"><strong>Routes de production :</strong> laboratoire sur <code>/aprende-bases-de-datos/</code> et correcteur sur <code>/aprende-bases-de-datos/corrector</code> (et <code>/corrector/</code>).</div>
+      </main>
+    </div>
+
+    <footer class="site-footer">
+      Miguel Páramos — <a href="https://www.miguelparamos.com" target="_blank" rel="noopener noreferrer">www.miguelparamos.com</a> ·
+      Aprende Bases de Datos sous licence <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener noreferrer">GNU GPLv3</a> ·
+      <a href="https://github.com/MParamos/AprendeBasesDeDatos" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </footer>
+  </div>
+  <script src="../js/docs.js"></script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Compilation et déploiement | Aprende Bases de Datos Docs</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/logo.svg">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="logo">
+      <a href="index.html" class="logo-brand">
+        <img src="../assets/logo.svg" alt="Aprende Bases de Datos" class="logo-mark">
+        <div>
+          <h2>ABD <span>Docs</span></h2>
+          <p>par Miguel Páramos</p>
+        </div>
+      </a>
+      <button type="button" class="mobile-menu-btn" aria-label="Afficher ou masquer le menu" aria-expanded="false">☰</button>
+    </div>
+    <nav id="mobile-nav" aria-label="Primary">
+      <div class="nav-section-label">Guides</div>
+        <a href="index.html">🏠 Vue d'ensemble</a>
+        <a href="student-guide.html">🎮 Guide élève (M1–M5)</a>
+        <a href="corrector-guide.html">📊 Correcteur (/corrector)</a>
+      <div class="nav-section-label">Ingénierie</div>
+        <a href="architecture.html">🧩 Architecture technique</a>
+        <a href="deployment.html" class="active" aria-current="page">🐳 Compilation et déploiement</a>
+        <a href="troubleshooting.html">🛠️ Dépannage</a>
+      <div class="nav-section-label">Projet</div>
+        <a href="about.html">ℹ️ À propos, IA et licence</a>
+        <a href="contact.html">✉️ Contact</a>
+        <a href="legal.html">⚖️ Mentions légales & confidentialité</a>
+    </nav>
+  </aside>
+
+  <div class="main-wrapper">
+    <div class="main-content">
+      <header>
+        <div class="breadcrumbs">Compilation et déploiement</div>
+        <div class="header-actions">
+          <a href="https://github.com/MParamos/AprendeBasesDeDatos" target="_blank" rel="noopener noreferrer" class="repo-pill">Dépôt GitHub</a>
+          <div class="lang-selector" role="group" aria-label="Sélecteur de langue de la documentation">
+            <a href="../es/deployment.html" class="flag-btn flag-es is-dimmed" title="Español" aria-label="Español"></a>
+            <a href="../en/deployment.html" class="flag-btn flag-en is-dimmed" title="English" aria-label="English"></a>
+            <a href="../fr/deployment.html" class="flag-btn flag-fr active" title="Français" aria-label="Français" aria-current="page"></a>
+          </div>
+        </div>
+      </header>
+
+      <main class="content-body">
+<h1>Compilation, déploiement et extension</h1>
+        <p class="lead">Chaîne de build reproductible sans <code>npm</code> avec Bun et un conteneur minimal <code>nginx:1.27-alpine</code> derrière le reverse proxy SWAG.</p>
+        <h2>Prérequis</h2>
+        <ul>
+          <li><strong>Bun &gt;= 1.1</strong> (ne jamais utiliser <code>npm</code> ni <code>npx</code>).</li>
+          <li><strong>Docker Engine &amp; Compose</strong> raccordés au réseau externe <code>proxy_network</code>.</li>
+        </ul>
+        <h2>Commandes de vérification</h2>
+        <pre><code>bun install --frozen-lockfile
+bun run typecheck
+bun test tests/unit
+bun test tests/integration
+bun run build:web
+bun run test:e2e</code></pre>
+        <h2>Docker et proxy SWAG</h2>
+        <p>Le conteneur expose uniquement le port interne <code>80</code> sur <code>proxy_network</code> (aucun port publié sur l'hôte). Le <code>Dockerfile</code> multi-étapes exécute <code>typecheck</code>, tous les tests et <code>build:web</code> dans <code>oven/bun:1-alpine</code> avant de copier <code>dist/</code> dans <code>nginx:1.27-alpine</code>.</p>
+        <pre><code># Construire et démarrer le conteneur
+docker compose up -d --build
+
+# Valider et recharger SWAG Nginx avec aprende-bases-de-datos.subfolder.conf
+docker exec swag nginx -t &amp;&amp; docker exec swag nginx -s reload</code></pre>
+        <h2>Étendre le contenu</h2>
+        <ul>
+          <li>Déclarez d'abord les métadonnées dans <code>shared/curriculumManifest.ts</code>.</li>
+          <li>Ajoutez les définitions SQL dans <code>web/src/levels/world*/</code> et enregistrez-les dans <code>sqlLevelsRegistry.ts</code>.</li>
+          <li>Maintenez la parité ES/EN/FR (contrôlée automatiquement par <code>i18n.test.ts</code> et <code>batchGrader.test.ts</code>).</li>
+        </ul>
+      </main>
+    </div>
+
+    <footer class="site-footer">
+      Miguel Páramos — <a href="https://www.miguelparamos.com" target="_blank" rel="noopener noreferrer">www.miguelparamos.com</a> ·
+      Aprende Bases de Datos sous licence <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener noreferrer">GNU GPLv3</a> ·
+      <a href="https://github.com/MParamos/AprendeBasesDeDatos" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </footer>
+  </div>
+  <script src="../js/docs.js"></script>
+</body>
+</html>

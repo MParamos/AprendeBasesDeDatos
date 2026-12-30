@@ -1,0 +1,19 @@
+{
+  "name": "aprende-bases-de-datos",
+  "version": "0.1.0",
+  "private": true,
+  "license": "GPL-3.0-only",
+  "workspaces": ["web"],
+  "scripts": {
+    "typecheck": "bun run --cwd web typecheck",
+    "build:web": "bun run scripts/build-web.ts",
+    "test": "bun test",
+    "test:unit": "bun test tests/unit",
+    "test:integration": "bun test tests/integration",
+    "test:e2e": "bun run scripts/verify-e2e.ts"
+  },
+  "devDependencies": {
+    "fflate": "^0.8.2",
+    "playwright-core": "^1.65.1"
+  }
+}
